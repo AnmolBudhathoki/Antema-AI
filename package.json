@@ -1,11 +1,13 @@
 {
-  "name": "antema-ai",
-  "version": "1.0.0",
-  "private": true,
-  "description": "ANTEMA AI - Crimson Intelligence personal assistant and memory vault",
-  "scripts": {
-    "start": "node server.js",
-    "dev": "node --watch server.js"
-  },
-  "engines": { "node": ">=18.17.0" }
+    "name":  "antema-ai",
+    "version":  "1.0.0",
+    "private":  true,
+    "description":  "ANTEMA AI - Crimson Intelligence personal assistant and memory vault",
+    "scripts":  {
+                    "start":  "node local-server.js",
+                    "dev":  "node --watch local-server.js"
+                },
+    "engines":  {
+                    "node":  "\u003e=18.17.0"
+                }
 }
