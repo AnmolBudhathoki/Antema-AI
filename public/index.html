@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#140406">
+  <meta name="description" content="ANTEMA AI - Your personal intelligence and memory vault.">
+  <title>ANTEMA AI — Crimson Intelligence</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Spline+Sans+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar">
+      <a class="brand" href="#" aria-label="ANTEMA AI home">
+        <span class="brand-mark"><i data-lucide="aperture"></i></span>
+        <span><b>ANTEMA</b><small>PERSONAL INTELLIGENCE</small></span>
+      </a>
+      <div class="side-label">WORKSPACE</div>
+      <nav class="nav-list">
+        <button class="nav-item active" data-page="home"><i data-lucide="house"></i><span>Home</span></button>
+        <button class="nav-item" data-page="records"><i data-lucide="brain"></i><span>Memory vault</span><em id="recordCountNav">0</em></button>
+        <button class="nav-item" data-page="assistant"><i data-lucide="sparkles"></i><span>Intelligence</span></button>
+        <button class="nav-item" data-page="activity"><i data-lucide="activity"></i><span>Activity</span></button>
+        <button class="nav-item" data-page="settings"><i data-lucide="settings-2"></i><span>Settings</span></button>
+      </nav>
+      <div class="sidebar-bottom">
+        <div class="local-card"><span class="status-dot"></span><div><b>Private workspace</b><small>Your data stays on this device/server.</small></div></div>
+        <div class="profile-mini"><div class="avatar">A</div><div><b>ANTEMA USER</b><small>Personal workspace</small></div><i data-lucide="more-horizontal"></i></div>
+      </div>
+    </aside>
+
+    <main class="main-content">
+      <header class="topbar">
+        <div class="mobile-brand"><span class="brand-mark"><i data-lucide="aperture"></i></span><b>ANTEMA AI</b></div>
+        <div class="breadcrumb"><span>WORKSPACE</span><i data-lucide="chevron-right"></i><b id="crumb">HOME</b></div>
+        <div class="top-actions"><span class="server-status"><span class="status-dot"></span><span id="serverStatus">Connecting</span></span><button class="icon-btn" id="refreshBtn" title="Refresh"><i data-lucide="refresh-cw"></i></button><div class="top-avatar">A</div></div>
+      </header>
+
+      <section class="page active" id="page-home">
+        <div class="welcome-row">
+          <div><div class="eyebrow"><span class="eyebrow-line"></span> PERSONAL INTELLIGENCE / 001</div><h1>Your mind.<br><span>Without limits.</span></h1><p class="lead">One private space for your thoughts, memories, decisions and intelligence.</p></div>
+          <div class="date-card"><span>LOCAL TIME · NEPAL</span><b id="clock">--:--:--</b><small id="dateLabel">Loading date...</small></div>
+        </div>
+
+        <div class="hero-grid">
+          <div class="voice-card panel">
+            <div class="panel-top"><div><div class="eyebrow">NEURAL INTERFACE</div><h2>Talk to ANTEMA</h2></div><span class="live-pill"><span class="pulse-dot"></span> READY</span></div>
+            <div class="voice-stage">
+              <div class="orb-wrap" id="orbWrap"><button class="voice-orb" id="voiceBtn" aria-label="Start voice input"><span class="orb-inner"><i data-lucide="mic"></i></span></button><div class="orb-ring ring-one"></div><div class="orb-ring ring-two"></div></div>
+              <div class="voice-state" id="voiceState">Listening is one tap away</div>
+              <div class="voice-hint" id="voiceHint">Speak naturally. Your thoughts can become searchable memories.</div>
+              <div class="waveform" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div>
+            </div>
+            <div class="voice-actions"><button class="btn btn-primary" id="startVoice"><i data-lucide="mic"></i> Start speaking</button><button class="btn btn-ghost" id="stopVoice" disabled><i data-lucide="square"></i> Stop</button></div>
+            <div class="voice-transcript" id="transcript">Voice recognition availability depends on your browser. Chrome desktop is recommended.</div>
+          </div>
+          <div class="right-stack">
+            <div class="stat-card panel"><div class="stat-icon"><i data-lucide="brain"></i></div><div class="stat-label">SAVED MEMORIES</div><div class="stat-value" id="memoryTotal">0</div><div class="stat-foot"><span class="red-dot"></span> Stored in your private vault</div></div>
+            <div class="stat-card panel"><div class="stat-icon"><i data-lucide="activity"></i></div><div class="stat-label">SYSTEM STATUS</div><div class="stat-value status-value" id="aiMode">LOCAL</div><div class="stat-foot" id="aiModeFoot">AI key not configured</div></div>
+            <div class="quick-card panel"><div class="panel-top"><h3>Quick capture</h3><span class="tiny-icon"><i data-lucide="bookmark-plus"></i></span></div><p>Save a thought before it disappears.</p><button class="btn btn-outline full" data-go="records"><i data-lucide="plus"></i> Create a memory</button></div>
+          </div>
+        </div>
+
+        <div class="section-heading"><div><div class="eyebrow">YOUR KNOWLEDGE</div><h2>Recently remembered</h2></div><button class="text-link" data-go="records">Open memory vault <i data-lucide="arrow-up-right"></i></button></div>
+        <div class="memory-grid" id="recentMemories"><div class="empty-state">Loading your memories...</div></div>
+      </section>
+
+      <section class="page" id="page-records">
+        <div class="page-heading"><div><div class="eyebrow">PERSONAL KNOWLEDGE BASE</div><h1>Memory <span>vault.</span></h1><p class="lead">Capture, organise and retrieve the information that matters.</p></div><button class="btn btn-primary" id="newRecordBtn"><i data-lucide="plus"></i> New memory</button></div>
+        <div class="toolbar panel"><div class="search-box"><i data-lucide="search"></i><input id="recordSearch" placeholder="Search memories, details or categories..."></div><select id="categoryFilter" aria-label="Filter by category"><option>All</option><option>Personal</option><option>Ideas</option><option>Projects</option><option>Work</option><option>Reminder</option><option>Other</option></select></div>
+        <div class="record-layout"><div class="record-list" id="recordList"><div class="empty-state">Loading records...</div></div><aside class="record-editor panel" id="recordEditor"><div class="editor-empty"><div class="editor-empty-icon"><i data-lucide="notebook-pen"></i></div><h3>Your memory, your way.</h3><p>Select a record to view or edit it, or create a new memory.</p><button class="btn btn-primary" id="editorNewBtn"><i data-lucide="plus"></i> Create memory</button></div></aside></div>
+      </section>
+
+      <section class="page" id="page-assistant">
+        <div class="page-heading"><div><div class="eyebrow">THINKING PARTNER</div><h1>Intelligence <span>workspace.</span></h1><p class="lead">Ask questions and get answers grounded in your saved memories.</p></div><span class="mode-badge" id="assistantMode">LOCAL MODE</span></div>
+        <div class="assistant-layout panel"><div class="assistant-intro"><div class="assistant-emblem"><i data-lucide="sparkles"></i></div><h2>What should we think through?</h2><p>ANTEMA can use your saved records as context. Add an OpenAI API key in Settings to enable live AI reasoning.</p><div class="suggestion-list"><button class="suggestion" data-prompt="Summarise my saved memories and identify my main priorities."><i data-lucide="list-checks"></i> Summarise my priorities</button><button class="suggestion" data-prompt="What projects and ideas have I saved?"><i data-lucide="folder-search"></i> Find my projects and ideas</button><button class="suggestion" data-prompt="Help me organise my next steps based on my saved records."><i data-lucide="route"></i> Plan my next steps</button></div></div><div class="chat-area"><div class="chat-messages" id="chatMessages"><div class="chat-message assistant"><div class="chat-avatar"><i data-lucide="aperture"></i></div><div class="bubble"><b>ANTEMA</b><p>I'm ready. Ask me about your saved memories, ideas or plans.</p></div></div></div><form class="chat-compose" id="chatForm"><textarea id="chatInput" rows="1" placeholder="Ask ANTEMA anything..." required></textarea><button class="send-btn" type="submit" aria-label="Send"><i data-lucide="arrow-up"></i></button></form><div class="compose-note">AI responses may require an API key. Verify important information.</div></div></div>
+      </section>
+
+      <section class="page" id="page-activity">
+        <div class="page-heading"><div><div class="eyebrow">SYSTEM JOURNAL</div><h1>Activity <span>stream.</span></h1><p class="lead">A transparent history of actions performed in this workspace.</p></div></div>
+        <div class="activity-panel panel"><div class="panel-top"><h2>Recent events</h2><button class="text-link" id="clearActivity">Clear local log</button></div><div id="activityList" class="activity-list"></div></div>
+      </section>
+
+      <section class="page" id="page-settings">
+        <div class="page-heading"><div><div class="eyebrow">PREFERENCES & SECURITY</div><h1>System <span>settings.</span></h1><p class="lead">Configure your assistant and manage your local data.</p></div></div>
+        <div class="settings-grid">
+          <div class="panel settings-card"><div class="settings-title"><i data-lucide="brain-circuit"></i><div><h3>AI intelligence</h3><p>Configure server-side AI access.</p></div></div><label for="apiKey">OpenAI API key</label><input class="field" id="apiKey" type="password" placeholder="sk-... (stored in server .env, not here)"><p class="field-help">For security, this app does not accept or store API keys in the browser. Add the key to the server's .env file and restart.</p><div class="config-status" id="configStatus">Checking server configuration...</div><button class="btn btn-outline" id="checkConfig"><i data-lucide="refresh-cw"></i> Check connection</button></div>
+          <div class="panel settings-card"><div class="settings-title"><i data-lucide="database"></i><div><h3>Your data</h3><p>Export or restore your memory vault.</p></div></div><p class="field-help">Records are stored as a local JSON file on the machine running ANTEMA AI.</p><div class="settings-actions"><button class="btn btn-outline" id="exportBtn"><i data-lucide="download"></i> Export records</button><label class="btn btn-outline file-label"><i data-lucide="upload"></i> Import records<input type="file" id="importFile" accept="application/json"></label></div></div>
+          <div class="panel settings-card"><div class="settings-title"><i data-lucide="shield-check"></i><div><h3>Privacy & safety</h3><p>Know where your information lives.</p></div></div><ul class="safety-list"><li>API keys remain server-side in .env.</li><li>Records are stored locally in the project data folder.</li><li>No external account integrations are enabled by default.</li><li>Do not expose this server publicly without authentication.</li></ul></div>
+          <div class="panel settings-card"><div class="settings-title"><i data-lucide="info"></i><div><h3>About ANTEMA</h3><p>Personal intelligence workspace.</p></div></div><div class="about-version">VERSION <b>1.0.0</b></div><div class="about-version">RUNTIME <b>Node.js</b></div><div class="about-version">DESIGN <b>Crimson Intelligence</b></div></div>
+        </div>
+      </section>
+      <footer class="footer"><span>ANTEMA AI <b>·</b> CRIMSON INTELLIGENCE</span><span>PRIVATE BY DESIGN <b>·</b> V1.0</span></footer>
+    </main>
+  </div>
+
+  <div class="mobile-nav">
+    <button class="nav-item active" data-page="home"><i data-lucide="house"></i><span>Home</span></button><button class="nav-item" data-page="records"><i data-lucide="brain"></i><span>Records</span></button><button class="nav-item" data-page="assistant"><i data-lucide="sparkles"></i><span>AI</span></button><button class="nav-item" data-page="settings"><i data-lucide="settings-2"></i><span>Settings</span></button>
+  </div>
+  <div class="modal-backdrop" id="recordModal" hidden><div class="modal panel"><div class="panel-top"><h2 id="modalTitle">New memory</h2><button class="icon-btn" id="closeModal"><i data-lucide="x"></i></button></div><form id="recordForm"><input type="hidden" id="recordId"><label for="recordTitle">Title</label><input class="field" id="recordTitle" maxlength="120" required placeholder="Give this memory a name"><label for="recordCategory">Category</label><select class="field" id="recordCategory"><option>Personal</option><option>Ideas</option><option>Projects</option><option>Work</option><option>Reminder</option><option>Other</option></select><label for="recordContent">Details</label><textarea class="field textarea" id="recordContent" required maxlength="12000" placeholder="Write the details you want to remember..."></textarea><div class="modal-actions"><button class="btn btn-ghost" type="button" id="cancelModal">Cancel</button><button class="btn btn-primary" type="submit"><i data-lucide="save"></i> Save memory</button></div></form></div></div>
+  <div class="toast" id="toast" role="status"></div>
+  <script src="https://unpkg.com/lucide@0.468.0/dist/umd/lucide.js"></script>
+  <script src="/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,18 @@
+.env
+data/
+node_modules/
+.DS_Store
+
+# Vercel
+.vercel/
+
+# Environment secrets
+.env
+.env.*
+!.env.example
+
+# Dependencies and generated data
+node_modules/
+data/
+.DS_Store
+npm-debug.log*
