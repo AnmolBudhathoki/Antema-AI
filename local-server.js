@@ -80,41 +80,58 @@ function sendFile(res, file) {
 }
 
 async function askAI(message, records) {
-  const apiKey = process.env.OPENAI_API_KEY;
   const memoryContext = records.slice(0, 30).map(r =>
     `- [${r.category}] ${r.title}: ${r.content}`
   ).join("\n");
-  if (!apiKey) {
-    return {
-      mode: "local",
-      answer: "ANTEMA is running in local mode. I can save, search and organise your records without an API key. To enable live AI reasoning, add OPENAI_API_KEY to your .env file and restart the server."
-    };
+
+  const host = (process.env.OLLAMA_HOST || "http://127.0.0.1:11434").replace(/\/$/, "");
+  const model = process.env.OLLAMA_MODEL || "qwen2.5:3b";
+
+  let response;
+
+  try {
+    response = await fetch(`${host}/api/chat`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      signal: AbortSignal.timeout(120000),
+      body: JSON.stringify({
+        model,
+        stream: false,
+        messages: [
+          {
+            role: "system",
+            content: "You are ANTEMA, a reliable personal AI assistant. Help the user manage daily work, learn skills, and organize projects. Use saved records when relevant. Never claim to have performed actions you have not actually performed. Be clear about uncertainty."
+          },
+          {
+            role: "user",
+            content: `Saved records:\n${memoryContext || "(No saved records yet)"}\n\nUser request:\n${safeText(message, 8000)}`
+          }
+        ],
+        options: {
+          temperature: 0.7
+        }
+      })
+    });
+  } catch (error) {
+    if (error.name === "TimeoutError" || error.name === "AbortError") {
+      throw new Error("Ollama took too long to respond. Please try again.");
+    }
+    throw new Error("Cannot connect to Ollama. Make sure Ollama is running on this computer.");
   }
-  const model = process.env.OPENAI_MODEL || "gpt-4.1-mini";
-  const response = await fetch("https://api.openai.com/v1/responses", {
-    method: "POST",
-    headers: {
-      "Authorization": `Bearer ${apiKey}`,
-      "Content-Type": "application/json"
-    },
-    body: JSON.stringify({
-      model,
-      instructions: "You are ANTEMA, a concise and reliable personal intelligence assistant. Ground answers in the user's saved records when relevant. Distinguish saved facts from suggestions. Never claim to have taken external actions. Ask before destructive or consequential actions.",
-      input: `Saved records:\n${memoryContext || "(No saved records yet)"}\n\nUser request:\n${safeText(message, 8000)}`,
-      max_output_tokens: 700
-    })
-  });
-  const data = await response.json();
+
+  const data = await response.json().catch(() => ({}));
+
   if (!response.ok) {
-    const msg = data?.error?.message || `AI request failed (${response.status})`;
-    throw new Error(msg);
+    throw new Error(data.error || `Ollama request failed (${response.status}).`);
   }
-  const output = (data.output || [])
-    .flatMap(item => item.content || [])
-    .filter(item => item.type === "output_text")
-    .map(item => item.text)
-    .join("\n");
-  return { mode: "openai", answer: output || "I couldn't produce a response. Please try again." };
+
+  const answer = data.message?.content?.trim();
+
+  return {
+    mode: "ollama",
+    model,
+    answer: answer || "I couldn't generate a response. Please try again."
+  };
 }
 
 const server = http.createServer(async (req, res) => {
@@ -124,7 +141,8 @@ const server = http.createServer(async (req, res) => {
       return send(res, 200, {
         ok: true,
         app: "ANTEMA AI",
-        aiConfigured: Boolean(process.env.OPENAI_API_KEY),
+        aiConfigured: true,
+        aiProvider: "ollama",
         records: readRecords().length
       });
     }
@@ -209,5 +227,5 @@ const server = http.createServer(async (req, res) => {
 
 server.listen(PORT, () => {
   console.log(`ANTEMA AI running at http://localhost:${PORT}`);
-  console.log(`AI mode: ${process.env.OPENAI_API_KEY ? "OpenAI configured" : "Local mode (add API key to enable AI)"}`);
+  console.log(`AI mode: Ollama (${process.env.OLLAMA_MODEL || "qwen2.5:3b"})`);
 });
