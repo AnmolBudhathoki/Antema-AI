@@ -98,28 +98,128 @@ function navigate(page) {
   if(page==="activity") renderActivity();
   window.scrollTo({top:0,behavior:"smooth"});
 }
+function setVoiceStatus(state, hint) {
+  const stateEl=$("#voiceState"), hintEl=$("#voiceHint");
+  if(stateEl) stateEl.textContent=state;
+  if(hintEl) hintEl.textContent=hint;
+}
+function speakAnswer(text) {
+  if(!("speechSynthesis" in window)) {
+    setVoiceStatus("Response ready", "Your browser does not support spoken responses. Read the answer in the AI workspace.");
+    return;
+  }
+  window.speechSynthesis.cancel();
+  const utterance=new SpeechSynthesisUtterance(text);
+  utterance.lang="en-US";
+  utterance.rate=1;
+  utterance.pitch=1;
+  utterance.onstart=()=>setVoiceStatus("ANTEMA is speaking...", "You can stop the spoken response using the Stop button.");
+  utterance.onend=()=>setVoiceStatus("Ready for your next question", "Tap Start speaking and talk naturally.");
+  utterance.onerror=()=>setVoiceStatus("Response ready", "The answer is available in the AI workspace, but speech playback failed.");
+  window.speechSynthesis.speak(utterance);
+}
+async function sendAssistantMessage(message, options={}) {
+  const clean=String(message||"").trim();
+  if(!clean) return;
+  addChat("user",clean);
+  const pending=document.createElement("div");
+  pending.className="chat-message assistant";
+  pending.innerHTML='<div class="chat-avatar"><i data-lucide="aperture"></i></div><div class="bubble"><b>ANTEMA</b><p>Thinking...</p></div>';
+  $("#chatMessages").append(pending);
+  $("#chatMessages").scrollTop=$("#chatMessages").scrollHeight;
+  iconRefresh();
+  try {
+    const result=await api("/api/ai",{method:"POST",body:JSON.stringify({message:clean})});
+    pending.remove();
+    addChat("assistant",result.answer||"I couldn't produce a response. Please try again.");
+    if(options.speak) speakAnswer(result.answer||"I couldn't produce a response. Please try again.");
+    else setVoiceStatus("Ready for your next question","Your answer is available in the Intelligence workspace.");
+  } catch(e) {
+    pending.remove();
+    const errorText=`I couldn't complete that request: ${e.message}`;
+    addChat("assistant",errorText);
+    setVoiceStatus("AI response unavailable",e.message);
+    toast(e.message);
+  }
+}
 function setupVoice() {
   const SpeechRecognition=window.SpeechRecognition||window.webkitSpeechRecognition;
   const start=$("#startVoice"), stop=$("#stopVoice"), btn=$("#voiceBtn");
-  if(!SpeechRecognition) {
-    $("#voiceHint").textContent="Speech recognition is not supported in this browser. Try Chrome.";
-    start.disabled=true; start.title="Use a supported browser such as Chrome"; return;
+  const secure=window.isSecureContext || location.hostname==="localhost";
+  let listening=false;
+  if(!secure) {
+    setVoiceStatus("Secure connection required","Microphone access requires HTTPS. Open the Vercel HTTPS address.");
+    start.disabled=true; btn.disabled=true; return;
   }
-  recognition=new SpeechRecognition(); recognition.lang="en-US"; recognition.interimResults=true; recognition.continuous=false;
-  recognition.onstart=()=>{ $("#voiceState").textContent="Listening to your voice..."; $("#voiceHint").textContent="Speak now. Your words will appear below."; $("#orbWrap").classList.add("is-listening"); start.disabled=true; stop.disabled=false; };
-  recognition.onresult=e=>{
-    let text=""; for(let i=e.resultIndex;i<e.results.length;i++) text+=e.results[i][0].transcript;
-    $("#transcript").textContent=text;
-    if(e.results[e.results.length-1].isFinal) {
-      const finalText=text.trim();
-      if(finalText) { $("#recordTitle").value=finalText.split(/[.!?]/)[0].slice(0,120)||"Voice note"; $("#recordContent").value=finalText; $("#recordCategory").value="Personal"; openModal(); }
+  if(!SpeechRecognition) {
+    setVoiceStatus("Speech recognition unavailable","This browser does not expose SpeechRecognition. In Brave, enable On-device speech recognition in Settings, update Brave, then reload.");
+    $("#transcript").textContent="Try Chrome, or enable Brave's On-device speech recognition feature.";
+    start.disabled=true; btn.disabled=true;
+    return;
+  }
+  recognition=new SpeechRecognition();
+  recognition.lang="en-US";
+  recognition.interimResults=true;
+  recognition.continuous=false;
+  recognition.maxAlternatives=1;
+  recognition.onstart=()=>{
+    listening=true;
+    setVoiceStatus("Listening to your voice...","Speak now. ANTEMA will process your request and reply aloud.");
+    $("#orbWrap").classList.add("is-listening");
+    $("#transcript").textContent="Listening...";
+    start.disabled=true; stop.disabled=false; btn.disabled=true;
+  };
+  recognition.onresult=async e=>{
+    let interim="", finalText="";
+    for(let i=e.resultIndex;i<e.results.length;i++) {
+      const transcript=e.results[i][0]?.transcript||"";
+      if(e.results[i].isFinal) finalText+=transcript;
+      else interim+=transcript;
+    }
+    $("#transcript").textContent=(finalText||interim||"Listening...").trim();
+    if(finalText.trim()) {
+      const command=finalText.trim();
+      setVoiceStatus("Processing your request...","ANTEMA is thinking about your question.");
+      await sendAssistantMessage(command,{speak:true});
     }
   };
-  recognition.onerror=e=>{ $("#voiceState").textContent="Voice input unavailable"; $("#voiceHint").textContent=e.error==="not-allowed"?"Microphone permission was denied.":"Please try again."; };
-  recognition.onend=()=>{ $("#voiceState").textContent="Listening is one tap away"; $("#voiceHint").textContent="Speak naturally. Your thoughts can become searchable memories."; $("#orbWrap").classList.remove("is-listening"); start.disabled=false; stop.disabled=true; };
-  start.onclick=()=>{try{recognition.start()}catch{}};
-  btn.onclick=()=>{try{recognition.start()}catch{}};
-  stop.onclick=()=>recognition.stop();
+  recognition.onerror=e=>{
+    const messages={
+      "not-allowed":"Microphone permission was blocked. Allow microphone access in your browser's site settings.",
+      "service-not-allowed":"Speech recognition service is blocked. Check Brave privacy settings or try Chrome.",
+      "no-speech":"No speech was detected. Check your microphone and try again.",
+      "audio-capture":"No microphone was found. Check your device input settings.",
+      "network":"Speech recognition network request failed. Check your connection or Brave's on-device speech settings.",
+      "aborted":"Voice recognition was stopped."
+    };
+    setVoiceStatus("Voice input unavailable",messages[e.error]||`Speech recognition error: ${e.error||"unknown"}. Try again.`);
+    $("#transcript").textContent=messages[e.error]||`Voice error: ${e.error||"unknown"}`;
+  };
+  recognition.onend=()=>{
+    listening=false;
+    $("#orbWrap").classList.remove("is-listening");
+    start.disabled=false; stop.disabled=true; btn.disabled=false;
+    if(!window.speechSynthesis?.speaking) {
+      const current=$("#voiceState").textContent;
+      if(current==="Listening to your voice...") setVoiceStatus("Listening is one tap away","Tap Start speaking and ask ANTEMA a question.");
+    }
+  };
+  const begin=()=>{
+    if(listening) return;
+    try {
+      window.speechSynthesis?.cancel();
+      recognition.start();
+    } catch(error) {
+      setVoiceStatus("Could not start microphone",error.message||"The microphone may already be active. Wait a moment and try again.");
+      toast(error.message||"Could not start voice recognition.");
+    }
+  };
+  start.onclick=begin;
+  btn.onclick=begin;
+  stop.onclick=()=>{
+    try { if(listening) recognition.stop(); } catch(error) { setVoiceStatus("Could not stop microphone",error.message||"Please try again."); }
+    if("speechSynthesis" in window) window.speechSynthesis.cancel();
+  };
 }
 function addChat(role,text) {
   const wrap=document.createElement("div"); wrap.className=`chat-message ${role}`;
@@ -128,23 +228,27 @@ function addChat(role,text) {
   $("p",wrap).textContent=text; $("#chatMessages").append(wrap); $("#chatMessages").scrollTop=$("#chatMessages").scrollHeight; iconRefresh();
 }
 async function submitChat(event) {
-  event.preventDefault(); const input=$("#chatInput"); const message=input.value.trim(); if(!message)return;
-  addChat("user",message); input.value="";
-  const pending=document.createElement("div"); pending.className="chat-message assistant"; pending.innerHTML='<div class="chat-avatar"><i data-lucide="aperture"></i></div><div class="bubble"><b>ANTEMA</b><p>Thinking...</p></div>'; $("#chatMessages").append(pending); iconRefresh();
-  try { const result=await api("/api/ai",{method:"POST",body:JSON.stringify({message})}); pending.remove(); addChat("assistant",result.answer); }
-  catch(e){pending.remove();addChat("assistant",`I couldn't complete that request: ${e.message}`)}
+  event.preventDefault();
+  const input=$("#chatInput");
+  const message=input.value.trim();
+  if(!message) return;
+  input.value="";
+  await sendAssistantMessage(message);
 }
 async function checkHealth() {
   try {
     const h=await api("/api/health");
     $("#serverStatus").textContent="Server connected";
-    $("#aiMode").textContent=h.aiConfigured?"AI READY":"LOCAL";
-    $("#aiModeFoot").textContent=h.aiConfigured?"OpenAI configured":"Add API key to enable live AI";
-    $("#assistantMode").textContent=h.aiConfigured?"OPENAI MODE":"LOCAL MODE";
-    $("#configStatus").textContent=h.aiConfigured?"OpenAI API key detected. Live AI requests are enabled.":"Local mode active. Add OPENAI_API_KEY to .env and restart the server.";
+    $("#aiMode").textContent=h.aiConfigured?"AI READY":"AI SETUP";
+    $("#aiModeFoot").textContent=h.aiConfigured?"OpenAI connected":"Add OPENAI_API_KEY in Vercel settings";
+    $("#assistantMode").textContent=h.aiConfigured?"OPENAI MODE":"AI NOT CONFIGURED";
+    $("#configStatus").textContent=h.aiConfigured?"OpenAI API key detected. Live AI responses are enabled.":"Add OPENAI_API_KEY under Vercel → Project Settings → Environment Variables, then redeploy.";
   } catch {
-    $("#serverStatus").textContent="Server unavailable";
-    $("#configStatus").textContent="Cannot reach ANTEMA server.";
+    $("#serverStatus").textContent="API unavailable";
+    $("#aiMode").textContent="OFFLINE";
+    $("#aiModeFoot").textContent="Vercel API endpoint not found";
+    $("#assistantMode").textContent="API UNAVAILABLE";
+    $("#configStatus").textContent="The Vercel API endpoints are not deployed. Check that the project Root Directory is blank and Output Directory is public.";
   }
 }
 function exportRecords() {
