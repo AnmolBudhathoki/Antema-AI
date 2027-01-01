@@ -3,109 +3,188 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <meta name="theme-color" content="#140406">
-  <meta name="description" content="ANTEMA AI - Your personal intelligence and memory vault.">
-  <link rel="icon" type="image/png" href="/antema-icon.png">
-  <link rel="apple-touch-icon" href="/antema-icon.png">
-  <title>Antema AI</title>
+  <meta name="theme-color" content="#09090d">
+  <meta name="description" content="ANTEMA FINANCE â€” private personal finance management with local AI intelligence.">
+  <title>ANTEMA FINANCE â€” Intelligence for your money</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Spline+Sans+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="/styles.css">
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <link rel="icon" type="image/png" href="/antema-favicon.png">
+  <link rel="apple-touch-icon" href="/antema-favicon.png">
 </head>
 <body>
   <div class="app-shell">
-    <aside class="sidebar">
-      <a class="brand" href="#" aria-label="ANTEMA AI home">
-        <span class="brand-mark"><i data-lucide="aperture"></i></span>
-        <span><b>ANTEMA</b><small>PERSONAL INTELLIGENCE</small></span>
+    <aside class="sidebar" id="sidebar">
+      <a class="brand" href="#" data-page="dashboard" aria-label="ANTEMA FINANCE home">
+        <span class="brand-mark"><i data-lucide="activity"></i></span>
+        <span><strong>ANTEMA</strong><small>FINANCE</small></span>
       </a>
       <div class="side-label">WORKSPACE</div>
-      <nav class="nav-list">
-        <button class="nav-item active" data-page="home"><i data-lucide="house"></i><span>Home</span></button>
-        <button class="nav-item" data-page="records"><i data-lucide="brain"></i><span>Memory vault</span><em id="recordCountNav">0</em></button>
-        <button class="nav-item" data-page="assistant"><i data-lucide="sparkles"></i><span>Intelligence</span></button>
-        <button class="nav-item" data-page="activity"><i data-lucide="activity"></i><span>Activity</span></button>
-        <button class="nav-item" data-page="settings"><i data-lucide="settings-2"></i><span>Settings</span></button>
+      <nav class="main-nav">
+        <button class="nav-link active" data-page="dashboard"><i data-lucide="layout-dashboard"></i><span>Overview</span></button>
+        <button class="nav-link" data-page="transactions"><i data-lucide="arrow-left-right"></i><span>Transactions</span></button>
+        <button class="nav-link" data-page="accounts"><i data-lucide="wallet"></i><span>Accounts</span></button>
+        <button class="nav-link" data-page="categories"><i data-lucide="tags"></i><span>Categories</span></button>
+      </nav>
+      <div class="side-label side-label-spaced">INTELLIGENCE</div>
+      <nav class="main-nav">
+        <button class="nav-link" data-page="assistant"><i data-lucide="sparkles"></i><span>AI Assistant</span><span class="local-tag">LOCAL</span></button>
+        <button class="nav-link" data-page="budgets"><i data-lucide="chart-no-axes-combined"></i><span>Budgets</span></button>
+        <button class="nav-link" data-page="goals"><i data-lucide="target"></i><span>Savings goals</span></button>
       </nav>
       <div class="sidebar-bottom">
-        <div class="local-card"><span class="status-dot"></span><div><b>Private workspace</b><small>Your data stays on this device/server.</small></div></div>
-        <div class="profile-mini"><div class="avatar">A</div><div><b>ANTEMA USER</b><small>Personal workspace</small></div><i data-lucide="more-horizontal"></i></div>
+        <div class="privacy-card"><span class="privacy-icon"><i data-lucide="shield-check"></i></span><div><strong>Private by design</strong><small>Your data stays on this device</small></div></div>
+        <div class="profile-row"><div class="avatar">A</div><div class="profile-copy"><strong>Personal workspace</strong><small>Local account</small></div><span class="status-dot"></span></div>
       </div>
     </aside>
 
-    <main class="main-content">
+    <main class="main-area">
       <header class="topbar">
-        <div class="mobile-brand"><span class="brand-mark"><i data-lucide="aperture"></i></span><b>ANTEMA AI</b></div>
-        <div class="breadcrumb"><span>WORKSPACE</span><i data-lucide="chevron-right"></i><b id="crumb">HOME</b></div>
-        <div class="top-actions"><span class="server-status"><span class="status-dot"></span><span id="serverStatus">Connecting</span></span><button class="icon-btn" id="refreshBtn" title="Refresh"><i data-lucide="refresh-cw"></i></button><div class="top-avatar">A</div></div>
+        <div class="topbar-left">
+          <button class="icon-button mobile-menu" id="menuToggle" aria-label="Open menu"><i data-lucide="menu"></i></button>
+          <div class="breadcrumb"><span>Workspace</span><i data-lucide="chevron-right"></i><strong id="pageCrumb">Overview</strong></div>
+        </div>
+        <div class="topbar-right">
+          <div class="system-status"><span class="status-dot"></span><span>LOCAL SYSTEM ONLINE</span></div>
+          <button class="icon-button" id="refreshButton" title="Refresh data"><i data-lucide="refresh-cw"></i></button>
+          <button class="primary-button compact" id="topAddTransaction"><i data-lucide="plus"></i><span>New transaction</span></button>
+        </div>
       </header>
 
-      <section class="page active" id="page-home">
-        <div class="welcome-row">
-          <div><div class="eyebrow"><span class="eyebrow-line"></span> PERSONAL INTELLIGENCE / 001</div><h1>Your mind.<br><span>Without limits.</span></h1><p class="lead">One private space for your thoughts, memories, decisions and intelligence.</p></div>
-          <div class="date-card"><span>LOCAL TIME Â· NEPAL</span><b id="clock">--:--:--</b><small id="dateLabel">Loading date...</small></div>
-        </div>
-
-        <div class="hero-grid">
-          <div class="voice-card panel">
-            <div class="panel-top"><div><div class="eyebrow">NEURAL INTERFACE</div><h2>Talk to ANTEMA</h2></div><span class="live-pill"><span class="pulse-dot"></span> READY</span></div>
-            <div class="voice-stage">
-              <div class="orb-wrap" id="orbWrap"><button class="voice-orb" id="voiceBtn" aria-label="Start voice input"><span class="orb-inner"><i data-lucide="mic"></i></span></button><div class="orb-ring ring-one"></div><div class="orb-ring ring-two"></div></div>
-              <div class="voice-state" id="voiceState">Listening is one tap away</div>
-              <div class="voice-hint" id="voiceHint">Speak naturally. Your thoughts can become searchable memories.</div>
-              <div class="waveform" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div>
-            </div>
-            <div class="voice-actions"><button class="btn btn-primary" id="startVoice"><i data-lucide="mic"></i> Start speaking</button><button class="btn btn-ghost" id="stopVoice" disabled><i data-lucide="square"></i> Stop</button></div>
-            <div class="voice-transcript" id="transcript">Ask ANTEMA a question. Your request will be answered by AI and spoken aloud.</div>
+      <div class="content-wrap">
+        <section class="page-view active" id="page-dashboard">
+          <div class="page-heading">
+            <div><div class="eyebrow">YOUR FINANCIAL COMMAND CENTER</div><h1>Good to see you.</h1><p>Hereâ€™s whatâ€™s happening with your money.</p></div>
+            <div class="date-chip"><i data-lucide="calendar-days"></i><span id="todayLabel">Today</span></div>
           </div>
-          <div class="right-stack">
-            <div class="stat-card panel"><div class="stat-icon"><i data-lucide="brain"></i></div><div class="stat-label">SAVED MEMORIES</div><div class="stat-value" id="memoryTotal">0</div><div class="stat-foot"><span class="red-dot"></span> Stored in your private vault</div></div>
-            <div class="stat-card panel"><div class="stat-icon"><i data-lucide="activity"></i></div><div class="stat-label">SYSTEM STATUS</div><div class="stat-value status-value" id="aiMode">LOCAL</div><div class="stat-foot" id="aiModeFoot">AI key not configured</div></div>
-            <div class="quick-card panel"><div class="panel-top"><h3>Quick capture</h3><span class="tiny-icon"><i data-lucide="bookmark-plus"></i></span></div><p>Save a thought before it disappears.</p><button class="btn btn-outline full" data-go="records"><i data-lucide="plus"></i> Create a memory</button></div>
+
+          <div class="stat-grid">
+            <article class="stat-card balance-card">
+              <div class="stat-top"><span>Total balance</span><span class="stat-icon"><i data-lucide="wallet"></i></span></div>
+              <div class="stat-value" id="totalBalance">NPR 0.00</div>
+              <div class="stat-foot"><span class="tiny-dot"></span>Across all active accounts</div>
+            </article>
+            <article class="stat-card">
+              <div class="stat-top"><span>Income this month</span><span class="stat-icon green"><i data-lucide="trending-up"></i></span></div>
+              <div class="stat-value" id="totalIncome">NPR 0.00</div>
+              <div class="stat-foot positive"><i data-lucide="arrow-up-right"></i>Money received</div>
+            </article>
+            <article class="stat-card">
+              <div class="stat-top"><span>Expenses this month</span><span class="stat-icon red"><i data-lucide="trending-down"></i></span></div>
+              <div class="stat-value" id="totalExpense">NPR 0.00</div>
+              <div class="stat-foot negative"><i data-lucide="arrow-down-right"></i>Money spent</div>
+            </article>
+            <article class="stat-card">
+              <div class="stat-top"><span>Net cash flow</span><span class="stat-icon gold"><i data-lucide="activity"></i></span></div>
+              <div class="stat-value" id="netCashflow">NPR 0.00</div>
+              <div class="stat-foot" id="cashflowFoot">Income minus expenses</div>
+            </article>
           </div>
-        </div>
 
-        <div class="section-heading"><div><div class="eyebrow">YOUR KNOWLEDGE</div><h2>Recently remembered</h2></div><button class="text-link" data-go="records">Open memory vault <i data-lucide="arrow-up-right"></i></button></div>
-        <div class="memory-grid" id="recentMemories"><div class="empty-state">Loading your memories...</div></div>
-      </section>
+          <div class="dashboard-grid">
+            <section class="panel chart-panel">
+              <div class="panel-heading"><div><h2>Cash flow</h2><p>Income and expenses for this month</p></div><span class="period-pill" id="periodLabel">This month</span></div>
+              <div class="chart-legend"><span><i class="legend-dot income-dot"></i>Income</span><span><i class="legend-dot expense-dot"></i>Expenses</span></div>
+              <div class="chart-wrap"><canvas id="cashflowChart" aria-label="Monthly income and expense chart"></canvas><div class="empty-chart" id="chartEmpty">Add transactions to see your cash flow.</div></div>
+            </section>
+            <section class="panel accounts-panel">
+              <div class="panel-heading"><div><h2>Your accounts</h2><p>Where your money lives</p></div><button class="text-button" data-go="accounts">View all <i data-lucide="arrow-up-right"></i></button></div>
+              <div id="dashboardAccounts" class="mini-account-list"><div class="empty-state compact-empty">No accounts yet. Add your first account.</div></div>
+              <button class="outline-button full-button" id="addAccountFromDash"><i data-lucide="plus"></i>Add an account</button>
+            </section>
+          </div>
 
-      <section class="page" id="page-records">
-        <div class="page-heading"><div><div class="eyebrow">PERSONAL KNOWLEDGE BASE</div><h1>Memory <span>vault.</span></h1><p class="lead">Capture, organise and retrieve the information that matters.</p></div><button class="btn btn-primary" id="newRecordBtn"><i data-lucide="plus"></i> New memory</button></div>
-        <div class="toolbar panel"><div class="search-box"><i data-lucide="search"></i><input id="recordSearch" placeholder="Search memories, details or categories..."></div><select id="categoryFilter" aria-label="Filter by category"><option>All</option><option>Personal</option><option>Ideas</option><option>Projects</option><option>Work</option><option>Reminder</option><option>Other</option></select></div>
-        <div class="record-layout"><div class="record-list" id="recordList"><div class="empty-state">Loading records...</div></div><aside class="record-editor panel" id="recordEditor"><div class="editor-empty"><div class="editor-empty-icon"><i data-lucide="notebook-pen"></i></div><h3>Your memory, your way.</h3><p>Select a record to view or edit it, or create a new memory.</p><button class="btn btn-primary" id="editorNewBtn"><i data-lucide="plus"></i> Create memory</button></div></aside></div>
-      </section>
+          <section class="panel recent-panel">
+            <div class="panel-heading"><div><h2>Recent transactions</h2><p>Your latest financial activity</p></div><button class="text-button" data-go="transactions">All transactions <i data-lucide="arrow-up-right"></i></button></div>
+            <div class="table-scroll"><table><thead><tr><th>TRANSACTION</th><th>ACCOUNT</th><th>DATE</th><th>TYPE</th><th class="align-right">AMOUNT</th></tr></thead><tbody id="recentRows"><tr><td colspan="5" class="table-empty">No transactions yet.</td></tr></tbody></table></div>
+          </section>
+        </section>
 
-      <section class="page" id="page-assistant">
-        <div class="page-heading"><div><div class="eyebrow">THINKING PARTNER</div><h1>Intelligence <span>workspace.</span></h1><p class="lead">Ask questions and get answers grounded in your saved memories.</p></div><span class="mode-badge" id="assistantMode">LOCAL MODE</span></div>
-        <div class="assistant-layout panel"><div class="assistant-intro"><div class="assistant-emblem"><i data-lucide="sparkles"></i></div><h2>What should we think through?</h2><p>ANTEMA can use your saved records as context. Connect the OpenAI API key in Vercel Environment Variables to enable live AI reasoning.</p><div class="suggestion-list"><button class="suggestion" data-prompt="Summarise my saved memories and identify my main priorities."><i data-lucide="list-checks"></i> Summarise my priorities</button><button class="suggestion" data-prompt="What projects and ideas have I saved?"><i data-lucide="folder-search"></i> Find my projects and ideas</button><button class="suggestion" data-prompt="Help me organise my next steps based on my saved records."><i data-lucide="route"></i> Plan my next steps</button></div></div><div class="chat-area"><div class="chat-messages" id="chatMessages"><div class="chat-message assistant"><div class="chat-avatar"><i data-lucide="aperture"></i></div><div class="bubble"><b>ANTEMA</b><p>I'm ready. Ask me about your saved memories, ideas or plans.</p></div></div></div><form class="chat-compose" id="chatForm"><textarea id="chatInput" rows="1" placeholder="Ask ANTEMA anything..." required></textarea><button class="send-btn" type="submit" aria-label="Send"><i data-lucide="arrow-up"></i></button></form><div class="compose-note">AI responses may require an API key. Verify important information.</div></div></div>
-      </section>
+        <section class="page-view" id="page-transactions">
+          <div class="page-heading"><div><div class="eyebrow">MONEY MOVEMENT</div><h1>Transactions</h1><p>Track every rupee coming in and going out.</p></div><button class="primary-button" id="addTransactionPage"><i data-lucide="plus"></i>New transaction</button></div>
+          <section class="panel">
+            <div class="filter-bar"><div class="search-box"><i data-lucide="search"></i><input id="transactionSearch" placeholder="Search transactions..." type="search"></div><select id="typeFilter"><option value="">All types</option><option value="income">Income</option><option value="expense">Expense</option><option value="transfer">Transfer</option></select><select id="accountFilter"><option value="">All accounts</option></select></div>
+            <div class="table-scroll"><table><thead><tr><th>TRANSACTION</th><th>ACCOUNT</th><th>CATEGORY</th><th>DATE</th><th>TYPE</th><th class="align-right">AMOUNT</th><th></th></tr></thead><tbody id="transactionRows"><tr><td colspan="7" class="table-empty">Loading transactions...</td></tr></tbody></table></div>
+            <div class="table-footer" id="transactionCount">0 transactions</div>
+          </section>
+        </section>
 
-      <section class="page" id="page-activity">
-        <div class="page-heading"><div><div class="eyebrow">SYSTEM JOURNAL</div><h1>Activity <span>stream.</span></h1><p class="lead">A transparent history of actions performed in this workspace.</p></div></div>
-        <div class="activity-panel panel"><div class="panel-top"><h2>Recent events</h2><button class="text-link" id="clearActivity">Clear local log</button></div><div id="activityList" class="activity-list"></div></div>
-      </section>
+        <section class="page-view" id="page-accounts">
+          <div class="page-heading"><div><div class="eyebrow">YOUR MONEY, ORGANIZED</div><h1>Accounts</h1><p>Manage cash, bank accounts, savings and wallets.</p></div><button class="primary-button" id="addAccountPage"><i data-lucide="plus"></i>Add account</button></div>
+          <div class="account-grid" id="accountGrid"><div class="empty-state">No accounts yet. Create an account to start tracking your money.</div></div>
+        </section>
 
-      <section class="page" id="page-settings">
-        <div class="page-heading"><div><div class="eyebrow">PREFERENCES & SECURITY</div><h1>System <span>settings.</span></h1><p class="lead">Configure your assistant and manage your local data.</p></div></div>
-        <div class="settings-grid">
-          <div class="panel settings-card"><div class="settings-title"><i data-lucide="brain-circuit"></i><div><h3>AI intelligence</h3><p>Configure server-side AI access.</p></div></div><label for="apiKey">OpenAI API key</label><input class="field" id="apiKey" type="password" placeholder="sk-... (stored in server .env, not here)"><p class="field-help">For security, this app does not accept or store API keys in the browser. Add OPENAI_API_KEY in Vercel → Project Settings → Environment Variables, then redeploy.</p><div class="config-status" id="configStatus">Checking server configuration...</div><button class="btn btn-outline" id="checkConfig"><i data-lucide="refresh-cw"></i> Check connection</button></div>
-          <div class="panel settings-card"><div class="settings-title"><i data-lucide="database"></i><div><h3>Your data</h3><p>Export or restore your memory vault.</p></div></div><p class="field-help">Memory storage still requires a persistent database configuration for Vercel deployment.</p><div class="settings-actions"><button class="btn btn-outline" id="exportBtn"><i data-lucide="download"></i> Export records</button><label class="btn btn-outline file-label"><i data-lucide="upload"></i> Import records<input type="file" id="importFile" accept="application/json"></label></div></div>
-          <div class="panel settings-card"><div class="settings-title"><i data-lucide="shield-check"></i><div><h3>Privacy & safety</h3><p>Know where your information lives.</p></div></div><ul class="safety-list"><li>API keys remain server-side in Vercel Environment Variables.</li><li>Cloud memory storage is not configured in this deployment.</li><li>No external account integrations are enabled by default.</li><li>Do not expose this server publicly without authentication.</li></ul></div>
-          <div class="panel settings-card"><div class="settings-title"><i data-lucide="info"></i><div><h3>About ANTEMA</h3><p>Personal intelligence workspace.</p></div></div><div class="about-version">VERSION <b>1.0.0</b></div><div class="about-version">RUNTIME <b>Node.js</b></div><div class="about-version">DESIGN <b>Crimson Intelligence</b></div></div>
-        </div>
-      </section>
-      <footer class="footer"><span>ANTEMA AI <b>Â·</b> CRIMSON INTELLIGENCE</span><span>PRIVATE BY DESIGN <b>Â·</b> V1.0</span></footer>
+        <section class="page-view" id="page-categories">
+          <div class="page-heading"><div><div class="eyebrow">MAKE SENSE OF SPENDING</div><h1>Categories</h1><p>Organize income and expenses with categories.</p></div></div>
+          <div class="category-columns"><section class="panel"><div class="panel-heading"><div><h2>Expense categories</h2><p>Where your money goes</p></div><button class="small-outline" id="addExpenseCategory">+ Add</button></div><div id="expenseCategories" class="category-list"></div></section><section class="panel"><div class="panel-heading"><div><h2>Income categories</h2><p>Where your money comes from</p></div><button class="small-outline" id="addIncomeCategory">+ Add</button></div><div id="incomeCategories" class="category-list"></div></section></div>
+        </section>
+
+        <section class="page-view" id="page-assistant">
+          <div class="page-heading"><div><div class="eyebrow">YOUR PRIVATE MONEY COMPANION</div><h1>AI Assistant</h1><p>Ask questions about your finances using your local AI.</p></div><span class="local-pill"><span class="status-dot"></span>OLLAMA Â· LOCAL</span></div>
+          <div class="assistant-layout"><section class="panel assistant-panel"><div class="assistant-head"><div class="assistant-orb"><i data-lucide="sparkles"></i></div><div><h2>ANTEMA Intelligence</h2><p>Powered by your local Ollama model</p></div><span class="local-pill">PRIVATE</span></div><div class="chat-messages" id="chatMessages"><div class="assistant-message"><div class="message-avatar"><i data-lucide="sparkles"></i></div><div class="message-bubble"><strong>I'm ready to help.</strong><p>I can explain your current dashboard, summarize income and expenses, and help you think through your budget. Your latest finance snapshot will be included with each question.</p></div></div></div><div class="suggestion-row"><button class="suggestion" data-prompt="Summarize my current financial position.">Summarize my finances</button><button class="suggestion" data-prompt="What information should I track to build a useful monthly budget?">Help me build a budget</button><button class="suggestion" data-prompt="Give me practical ways to improve my savings habits.">Improve my savings</button></div><form id="chatForm" class="chat-input-row"><textarea id="chatInput" rows="1" placeholder="Ask ANTEMA anything about your money..." required></textarea><button class="send-button" id="sendChat" type="submit" aria-label="Send message"><i data-lucide="arrow-up"></i></button></form><div class="assistant-disclaimer">AI can make mistakes. Verify important calculations against your transaction records.</div></section><aside class="panel assistant-side"><h3>Financial snapshot</h3><p>Shared with your local assistant for context.</p><div class="snapshot-line"><span>Total balance</span><strong id="aiBalance">NPR 0.00</strong></div><div class="snapshot-line"><span>Monthly income</span><strong id="aiIncome">NPR 0.00</strong></div><div class="snapshot-line"><span>Monthly expenses</span><strong id="aiExpense">NPR 0.00</strong></div><div class="snapshot-line"><span>Active accounts</span><strong id="aiAccounts">0</strong></div><div class="privacy-note"><i data-lucide="lock-keyhole"></i><span>AI runs through Ollama on your computer. The finance snapshot is sent to your local server, not a hosted AI API.</span></div></aside></div>
+        </section>
+
+        <section class="page-view" id="page-budgets"><div class="page-heading"><div><div class="eyebrow">PLAN WITH PURPOSE</div><h1>Budgets</h1><p>Set spending limits and monitor your expenses.</p></div><button class="primary-button" id="addBudget">+ Create budget</button></div><div id="budgetList"></div></section>
+        <section class="page-view" id="page-goals"><div class="page-heading"><div><div class="eyebrow">BUILD YOUR FUTURE</div><h1>Savings goals</h1><p>Set targets and track how much you save.</p></div><button class="primary-button" id="addGoal">+ Create goal</button></div><div id="goalList"></div></section>
+      </div>
+      <footer class="footer"><span>ANTEMA FINANCE</span><span>INTELLIGENCE FOR YOUR MONEY <i>Â·</i> LOCAL FIRST</span></footer>
     </main>
   </div>
 
-  <div class="mobile-nav">
-    <button class="nav-item active" data-page="home"><i data-lucide="house"></i><span>Home</span></button><button class="nav-item" data-page="records"><i data-lucide="brain"></i><span>Records</span></button><button class="nav-item" data-page="assistant"><i data-lucide="sparkles"></i><span>AI</span></button><button class="nav-item" data-page="settings"><i data-lucide="settings-2"></i><span>Settings</span></button>
+  <div class="modal-backdrop" id="modalBackdrop" hidden>
+    <section class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+      <div class="modal-heading"><div><div class="eyebrow" id="modalEyebrow">FINANCIAL RECORD</div><h2 id="modalTitle">New transaction</h2></div><button class="icon-button" id="closeModal" aria-label="Close"><i data-lucide="x"></i></button></div>
+      <form id="transactionForm">
+        <input type="hidden" id="editTransactionId">
+        <label>Transaction type<select id="transactionType" required><option value="expense">Expense</option><option value="income">Income</option><option value="transfer">Transfer</option></select></label>
+        <div class="form-grid"><label>Amount (NPR)<input id="transactionAmount" type="number" min="0.01" step="0.01" placeholder="0.00" required></label><label>Date<input id="transactionDate" type="date" required></label></div>
+        <label>Description<input id="transactionDescription" maxlength="200" placeholder="e.g. Grocery shopping" required></label>
+        <div id="regularFields"><div class="form-grid"><label>Account<select id="transactionAccount" required></select></label><label>Category<select id="transactionCategory"><option value="">Uncategorized</option></select></label></div></div>
+        <div id="transferFields" hidden><div class="form-grid"><label>From account<select id="fromAccount"></select></label><label>To account<select id="toAccount"></select></label></div></div>
+        <label>Notes <span class="optional">(optional)</span><textarea id="transactionNotes" rows="3" maxlength="4000" placeholder="Add any details..."></textarea></label>
+        <div class="form-error" id="transactionError" role="alert"></div>
+        <div class="modal-actions"><button type="button" class="outline-button" id="cancelModal">Cancel</button><button type="submit" class="primary-button" id="saveTransaction">Save transaction</button></div>
+      </form>
+    </section>
   </div>
-  <div class="modal-backdrop" id="recordModal" hidden><div class="modal panel"><div class="panel-top"><h2 id="modalTitle">New memory</h2><button class="icon-btn" id="closeModal"><i data-lucide="x"></i></button></div><form id="recordForm"><input type="hidden" id="recordId"><label for="recordTitle">Title</label><input class="field" id="recordTitle" maxlength="120" required placeholder="Give this memory a name"><label for="recordCategory">Category</label><select class="field" id="recordCategory"><option>Personal</option><option>Ideas</option><option>Projects</option><option>Work</option><option>Reminder</option><option>Other</option></select><label for="recordContent">Details</label><textarea class="field textarea" id="recordContent" required maxlength="12000" placeholder="Write the details you want to remember..."></textarea><div class="modal-actions"><button class="btn btn-ghost" type="button" id="cancelModal">Cancel</button><button class="btn btn-primary" type="submit"><i data-lucide="save"></i> Save memory</button></div></form></div></div>
+
+  <div class="modal-backdrop" id="accountModalBackdrop" hidden>
+    <section class="modal modal-small" role="dialog" aria-modal="true" aria-labelledby="accountModalTitle">
+      <div class="modal-heading"><div><div class="eyebrow">MONEY STORAGE</div><h2 id="accountModalTitle">Add account</h2></div><button class="icon-button" id="closeAccountModal" aria-label="Close"><i data-lucide="x"></i></button></div>
+      <form id="accountForm">
+      <input type="hidden" id="editAccountId">
+      <label>Account provider
+        <select id="accountInstitution">
+          <option value="">Custom / Not listed</option>
+          <option value="eSewa">eSewa</option>
+          <option value="Khalti">Khalti</option>
+          <option value="NIC ASIA Bank">NIC ASIA Bank</option>
+          <option value="Global IME Bank">Global IME Bank</option>
+          <option value="Nepal Bank Limited">Nepal Bank Limited</option>
+          <option value="Other Bank">Other Bank</option>
+          <option value="Cash">Cash</option>
+        </select>
+      </label>
+      <label>Account name<input id="accountName" maxlength="80" placeholder="e.g. My main account" required></label>
+      <label>Account type<select id="accountType">
+        <option value="bank">Bank</option><option value="cash">Cash</option>
+        <option value="savings">Savings</option><option value="wallet">Digital wallet</option>
+        <option value="other">Other</option>
+      </select></label>
+      <label>Account number / Wallet ID<input id="accountNumber" type="text" maxlength="40" autocomplete="off" placeholder="Enter account number or wallet ID"></label>
+      <label>Opening balance (NPR)<input id="accountOpening" type="number" min="0" step="0.01" value="0" required></label>
+      <div class="form-error" id="accountError" role="alert"></div>
+      <div class="modal-actions"><button type="button" class="outline-button" id="cancelAccountModal">Cancel</button><button type="submit" class="primary-button" id="saveAccountButton">Create account</button></div>
+    </form>
+    </section>
+  </div>
+
   <div class="toast" id="toast" role="status"></div>
-  <script src="https://unpkg.com/lucide@0.468.0/dist/umd/lucide.js"></script>
-  <script src="/app.js"></script>
+  <script src="/vendor/supabase.js" defer></script>
+  <script src="/auth.js" defer></script>
+  <script src="/app.js" defer></script>
 </body>
 </html>
 
