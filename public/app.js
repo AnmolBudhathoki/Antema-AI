@@ -156,6 +156,37 @@
         </button>
       </article>`;
     }).join("");
+
+    const accountGrid = $("#accountGrid");
+    if (accountGrid) {
+      accountGrid.innerHTML = active.length ? active.map(a => {
+        const provider = a.institution || a.name;
+        const number = a.account_number
+          ? "•••• " + a.account_number.slice(-4)
+          : "No account number added";
+
+        return `<article class="account-card">
+          <div class="account-card-top">
+            <span class="account-symbol">${icon(accountIcon(a.account_type))}</span>
+            <span class="account-type">${escapeHTML(a.account_type || "account")}</span>
+          </div>
+          <div style="display:flex;align-items:center;gap:12px;margin:12px 0">
+            <span class="account-provider-mark">${escapeHTML(accountMark(provider))}</span>
+            <div>
+              <h3 style="margin:0">${escapeHTML(provider)}</h3>
+              <small style="color:var(--muted)">${escapeHTML(a.name)}</small>
+            </div>
+          </div>
+          <div class="balance">${money(a.balance_paisa)}</div>
+          <div class="opening">${escapeHTML(number)}</div>
+          <div class="opening">Opening balance · ${money(a.opening_balance_paisa)}</div>
+          <div style="display:flex;gap:8px;margin-top:16px">
+            <button type="button" class="small-outline" data-account-edit="${escapeHTML(a.id)}">Edit</button>
+            <button type="button" class="small-outline" data-account-delete="${escapeHTML(a.id)}">Archive</button>
+          </div>
+        </article>`;
+      }).join("") : `<div class="empty-state">No accounts added yet. Choose a provider above to add your first account.</div>`;
+    }
   }
 
   function renderCategories() {
