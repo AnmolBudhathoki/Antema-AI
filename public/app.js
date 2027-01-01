@@ -7,7 +7,7 @@
   const money = paisa => new Intl.NumberFormat("en-NP", { style: "currency", currency: "NPR", minimumFractionDigits: 2, maximumFractionDigits: 2 }).format((Number(paisa) || 0) / 100);
   const paisa = value => Math.round(Number(value) * 100);
   const dateToday = () => new Date().toLocaleDateString("en-CA");
-  const dateLabel = value => value ? new Date(value + "T00:00:00").toLocaleDateString("en-NP", { day: "2-digit", month: "short", year: "numeric" }) : "—";
+  const dateLabel = value => value ? new Date(value + "T00:00:00").toLocaleDateString("en-NP", { day: "2-digit", month: "short", year: "numeric" }) : "â€”";
   const escapeHTML = value => String(value ?? "").replace(/[&<>"']/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c]));
   let toastTimer;
   function toast(message) { const el=$("#toast"); el.textContent=message; el.classList.add("show"); clearTimeout(toastTimer); toastTimer=setTimeout(()=>el.classList.remove("show"),3000); }
@@ -40,21 +40,50 @@
   function categoryName(id) { return state.categories.find(c=>c.id===id)?.name || "Uncategorized"; }
   function typeLabel(type) { return type === "income" ? "Income" : type === "expense" ? "Expense" : "Transfer"; }
   function amountClass(type) { return type === "income" ? "amount-income" : type === "expense" ? "amount-expense" : "amount-transfer"; }
-  function signedAmount(t) { return `${t.transaction_type==="income"?"+":t.transaction_type==="expense"?"−":""}${money(t.amount_paisa)}`; }
-  function transactionAccount(t) { return t.transaction_type==="transfer" ? `${t.from_account_name || accountName(t.from_account_id)} → ${t.to_account_name || accountName(t.to_account_id)}` : (t.account_name || accountName(t.account_id)); }
+  function signedAmount(t) { return `${t.transaction_type==="income"?"+":t.transaction_type==="expense"?"âˆ’":""}${money(t.amount_paisa)}`; }
+  function transactionAccount(t) { return t.transaction_type==="transfer" ? `${t.from_account_name || accountName(t.from_account_id)} â†’ ${t.to_account_name || accountName(t.to_account_id)}` : (t.account_name || accountName(t.account_id)); }
   function renderTransactionRow(t, withActions=false) {
     const label = t.description || typeLabel(t.transaction_type);
     const sub = t.transaction_type==="transfer" ? "Account transfer" : (t.category_name || categoryName(t.category_id));
-    return `<tr><td><div class="transaction-cell"><span class="transaction-icon">${icon(t.transaction_type==="income"?"arrow-down-left":t.transaction_type==="expense"?"arrow-up-right":"arrow-left-right")}</span><span><strong>${escapeHTML(label)}</strong><small>${escapeHTML(sub)}</small></span></div></td><td>${escapeHTML(transactionAccount(t))}</td>${withActions?`<td>${escapeHTML(t.category_name || categoryName(t.category_id) || "—")}</td>`:""}<td class="date-cell">${dateLabel(t.transaction_date)}</td><td><span class="type-badge ${t.transaction_type}">${typeLabel(t.transaction_type)}</span></td><td class="align-right ${amountClass(t.transaction_type)}">${signedAmount(t)}</td>${withActions?`<td><div class="row-actions"><button data-edit="${t.id}" title="Edit">${icon("pencil")}</button><button data-delete="${t.id}" title="Delete">${icon("trash-2")}</button></div></td>`:""}</tr>`;
+    return `<tr><td><div class="transaction-cell"><span class="transaction-icon">${icon(t.transaction_type==="income"?"arrow-down-left":t.transaction_type==="expense"?"arrow-up-right":"arrow-left-right")}</span><span><strong>${escapeHTML(label)}</strong><small>${escapeHTML(sub)}</small></span></div></td><td>${escapeHTML(transactionAccount(t))}</td>${withActions?`<td>${escapeHTML(t.category_name || categoryName(t.category_id) || "â€”")}</td>`:""}<td class="date-cell">${dateLabel(t.transaction_date)}</td><td><span class="type-badge ${t.transaction_type}">${typeLabel(t.transaction_type)}</span></td><td class="align-right ${amountClass(t.transaction_type)}">${signedAmount(t)}</td>${withActions?`<td><div class="row-actions"><button data-edit="${t.id}" title="Edit">${icon("pencil")}</button><button data-delete="${t.id}" title="Delete">${icon("trash-2")}</button></div></td>`:""}</tr>`;
   }
   async function loadAll() {
     try {
-      const [dashboard, accounts, categories, transactions, budgets, goals] = await Promise.all([
-        request("/dashboard"), request("/accounts"), request("/categories"), request("/transactions?limit=500"), request("/budgets"), request("/goals")
+      const results = await Promise.allSettled([
+        request("/dashboard"),
+        request("/accounts"),
+        request("/categories"),
+        request("/transactions?limit=500"),
+        request("/budgets"),
+        request("/goals")
       ]);
-      state.dashboard=dashboard; state.accounts=accounts; state.categories=categories; state.transactions=transactions; state.budgets=budgets; state.goals=goals;
+
+      const get = (index, fallback) =>
+        results[index].status === "fulfilled" ? results[index].value : fallback;
+
+      const dashboard = get(0, {});
+      const accounts = get(1, []);
+      state.dashboard = dashboard;
+      state.accounts = Array.isArray(accounts) ? accounts :
+        (Array.isArray(accounts?.value) ? accounts.value :
+        (Array.isArray(dashboard?.accounts) ? dashboard.accounts : []));
+      state.categories = get(2, []);
+      state.transactions = get(3, []);
+      state.budgets = get(4, []);
+      state.goals = get(5, []);
+
+      results.forEach((result, index) => {
+        if (result.status === "rejected") {
+          console.warn("[ANTEMA] Resource load failed:", index, result.reason);
+        }
+      });
+
       renderAll();
-    } catch (error) { toast(error.message); console.error(error); }
+      console.log("[ANTEMA] Loaded accounts:", state.accounts.length);
+    } catch (error) {
+      toast(error.message);
+      console.error(error);
+    }
   }
   function renderAll() {
     renderDashboard(); renderTransactions(); renderAccounts(); renderCategories(); renderBudgets(); renderGoals(); updateAIContext(); populateSelects(); refreshIcons();
@@ -67,7 +96,7 @@
     $("#netCashflow").textContent=money(d.totals.net_cashflow_paisa);
     $("#netCashflow").style.color=d.totals.net_cashflow_paisa>=0?"var(--green)":"#ff7185";
     $("#cashflowFoot").textContent=d.totals.net_cashflow_paisa>=0?"Positive cash flow this month":"Negative cash flow this month";
-    $("#periodLabel").textContent=d.period.default_period?"This month":`${d.period.from} – ${d.period.to}`;
+    $("#periodLabel").textContent=d.period.default_period?"This month":`${d.period.from} â€“ ${d.period.to}`;
     $("#todayLabel").textContent=new Date().toLocaleDateString("en-NP",{weekday:"short",day:"numeric",month:"short",year:"numeric"});
     const accounts=d.accounts||[];
     $("#dashboardAccounts").innerHTML=accounts.length?accounts.filter(a=>a.is_active!==0).slice(0,4).map(a=>`<div class="mini-account"><span class="account-symbol">${icon(accountIcon(a.account_type))}</span><span class="mini-account-copy"><strong>${escapeHTML(a.name)}</strong><small>${escapeHTML(a.account_type)}</small></span><strong class="mini-account-balance">${money(a.balance_paisa)}</strong></div>`).join(""):`<div class="empty-state compact-empty">No accounts yet. Add your first account.</div>`;
@@ -101,13 +130,24 @@
     refreshIcons();
   }
   function accountProviderType(provider) {
-    if (["eSewa", "Khalti"].includes(provider)) return "wallet";
-    if (provider === "Cash") return "cash";
-    if (["NIC ASIA Bank", "Global IME Bank", "Nepal Bank Limited", "Other Bank"].includes(provider)) return "bank";
+    const name = String(provider || "").trim().toLowerCase();
+
+    const wallets = [
+      "esewa", "khalti", "ime pay", "prabhupay",
+      "cellpay", "moru", "mypay", "namaste pay"
+    ];
+
+    if (name === "cash") return "cash";
+    if (wallets.includes(name)) return "wallet";
+    if (name.includes("cooperative") || name.includes("microfinance") ||
+        name.includes("finance")) return "savings";
+    if (name.includes("bank") || name.includes("bikas bank") ||
+        name.includes("development bank") || name === "other bank") return "bank";
+
     return "other";
   }
 
-  // ACCOUNTS_BANKING_HUB_V1 — renders live saved accounts, never demo balances.
+  // ACCOUNTS_BANKING_HUB_V1 â€” renders live saved accounts, never demo balances.
   const accountHubUI = { selectedId: null, filter: "all", showTotal: true, revealNumber: false };
 
   function accountHubMeta(account) {
@@ -133,7 +173,7 @@
   function accountHubMaskedNumber(value) {
     const raw = String(value || "").trim();
     if (!raw) return "No account number saved";
-    return "•••• •••• " + raw.slice(-4);
+    return "â€¢â€¢â€¢â€¢ â€¢â€¢â€¢â€¢ " + raw.slice(-4);
   }
 
   function accountHubTransactions(account) {
@@ -193,8 +233,11 @@
     });
 
     const totalPaisa = active.reduce((sum,a) => sum + Number(a.balance_paisa || 0), 0);
-    $("#totalBalanceDisplay").textContent = accountHubUI.showTotal ? money(totalPaisa) : "Rs. •••,•••.••";
+    $("#totalBalanceDisplay").textContent = accountHubUI.showTotal ? money(totalPaisa) : "Rs. â€¢â€¢â€¢,â€¢â€¢â€¢.â€¢â€¢";
     $("#toggleTotalBtn").textContent = accountHubUI.showTotal ? "Hide" : "Show";
+    $("#bankCountDisplay").textContent = banks.length;
+    $("#walletCountDisplay").textContent = wallets.filter(a => String(a.account_type || "").toLowerCase() === "wallet").length;
+    $("#cashCountDisplay").textContent = wallets.filter(a => String(a.account_type || "").toLowerCase() === "cash").length;
 
     const bankSection = $("#bankSection"), walletSection = $("#walletSection");
     bankSection.hidden = accountHubUI.filter === "wallet";
@@ -204,12 +247,12 @@
       const meta = accountHubMeta(account);
       const selected = String(account.id) === String(accountHubUI.selectedId);
       const number = accountHubMaskedNumber(account.account_number);
-      const balance = accountHubUI.showTotal ? money(account.balance_paisa) : "Rs. •••,•••";
+      const balance = accountHubUI.showTotal ? money(account.balance_paisa) : "Rs. â€¢â€¢â€¢,â€¢â€¢â€¢";
       const logo = accountHubBrand(account, meta);
       const title = escapeHTML(meta.provider);
       const subtitle = escapeHTML(account.name || meta.provider);
       if (meta.kind === "bank") {
-        return `<article tabindex="0" role="button" aria-label="View ${title} account details" data-account-card="${escapeHTML(account.id)}" class="card-3d ${"bg-" + meta.slug} rounded-3xl p-5 sm:p-6 text-white select-none ${selected ? "card-selected" : "border border-white/15"}">
+        return `<article tabindex="0" role="button" aria-label="View ${title} account details" data-account-card="${escapeHTML(account.id)}" class="card-3d bank-card-visual ${"bg-" + meta.slug} rounded-3xl p-5 sm:p-6 text-white select-none ${selected ? "card-selected" : "border border-white/15"}">
           <div class="flex items-start justify-between gap-2 mb-6 relative z-10">
             <div class="flex items-center gap-3">${logo}<div><h3 class="font-bold text-base leading-tight">${title}</h3><p class="text-[11px] text-white/75">${subtitle}</p></div></div>
             <span class="text-[10px] font-bold uppercase px-2 py-1 rounded-full bg-black/20 border border-white/20">Bank</span>
@@ -266,12 +309,12 @@
     const shownNumber = accountHubUI.revealNumber ? (selected.account_number || "Not provided") : accountHubMaskedNumber(selected.account_number);
     panel.innerHTML = `
       <div class="flex items-start justify-between gap-3 mb-5">
-        <div class="flex items-center gap-3">${accountHubBrand(selected,meta)}<div><h2 class="text-lg font-bold text-white leading-tight">${escapeHTML(meta.provider)}</h2><p class="text-xs text-slate-400">${escapeHTML(selected.name || meta.provider)} · ${meta.kind === "bank" ? "Bank account" : "Digital wallet / cash"}</p></div></div>
+        <div class="flex items-center gap-3">${accountHubBrand(selected,meta)}<div><h2 class="text-lg font-bold text-white leading-tight">${escapeHTML(meta.provider)}</h2><p class="text-xs text-slate-400">${escapeHTML(selected.name || meta.provider)} Â· ${meta.kind === "bank" ? "Bank account" : "Digital wallet / cash"}</p></div></div>
         <span class="px-2.5 py-1 rounded-full text-xs font-semibold bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">Saved</span>
       </div>
       <div class="rounded-2xl bg-white/[0.04] border border-white/10 p-4 mb-5">
         <div class="text-xs uppercase tracking-wider text-slate-400">Available Balance</div>
-        <div class="text-2xl font-extrabold font-mono text-white mt-1">${accountHubUI.showTotal ? money(selected.balance_paisa) : "Rs. •••,•••.••"}</div>
+        <div class="text-2xl font-extrabold font-mono text-white mt-1">${accountHubUI.showTotal ? money(selected.balance_paisa) : "Rs. â€¢â€¢â€¢,â€¢â€¢â€¢.â€¢â€¢"}</div>
         <div class="mt-3 pt-3 border-t border-white/10 flex items-center justify-between gap-2 text-xs">
           <span class="text-slate-400">Account Number</span>
           <div class="flex items-center gap-2"><span class="font-mono text-slate-200">${escapeHTML(shownNumber)}</span><button id="revealToggleBtn" type="button" class="text-sky-400 hover:text-sky-300 font-semibold transition">${accountHubUI.revealNumber ? "Hide" : "Reveal"}</button></div>
@@ -291,7 +334,7 @@
         <div class="space-y-2.5">${recent.length ? recent.map(tx => {
           const amount = accountHubAmountForTransaction(tx,selected);
           const positive = amount >= 0;
-          return `<div class="account-tx-row flex items-center justify-between gap-3 p-3 rounded-2xl transition"><div class="min-w-0"><p class="text-sm font-semibold text-white truncate">${escapeHTML(tx.description || typeLabel(tx.transaction_type))}</p><p class="text-xs text-slate-400">${escapeHTML(dateLabel(tx.transaction_date))} · ${escapeHTML(tx.transaction_type || "Transaction")}</p></div><span class="text-sm font-bold font-mono whitespace-nowrap ${positive ? "text-emerald-400" : "text-slate-100"}">${positive ? "+" : "−"}${money(Math.abs(amount))}</span></div>`;
+          return `<div class="account-tx-row flex items-center justify-between gap-3 p-3 rounded-2xl transition"><div class="min-w-0"><p class="text-sm font-semibold text-white truncate">${escapeHTML(tx.description || typeLabel(tx.transaction_type))}</p><p class="text-xs text-slate-400">${escapeHTML(dateLabel(tx.transaction_date))} Â· ${escapeHTML(tx.transaction_type || "Transaction")}</p></div><span class="text-sm font-bold font-mono whitespace-nowrap ${positive ? "text-emerald-400" : "text-slate-100"}">${positive ? "+" : "âˆ’"}${money(Math.abs(amount))}</span></div>`;
         }).join("") : `<div class="account-empty">No transactions recorded for this account yet.</div>`}</div>
       </div>
       <div class="mt-5 pt-4 border-t border-white/10 flex items-center justify-between gap-3"><span class="text-xs text-slate-500">Account management</span><button id="archiveSelectedAccountBtn" type="button" class="text-xs font-semibold text-rose-300 hover:text-rose-200">Archive account</button></div>
@@ -332,7 +375,7 @@
       toggleTransferFields();
       populateSelects();
       $("#transactionAccount").value = account.id;
-      $("#transactionDescription").value = walletAction.dataset.walletAction === "load" ? `Wallet load — ${account.name}` : `Wallet payment — ${account.name}`;
+      $("#transactionDescription").value = walletAction.dataset.walletAction === "load" ? `Wallet load â€” ${account.name}` : `Wallet payment â€” ${account.name}`;
       return;
     }
     const card = event.target.closest("[data-account-card]");
@@ -439,7 +482,7 @@
   }
   async function addCategory(type){const name=prompt(`New ${type} category name:`);if(!name||!name.trim())return;try{await request("/categories",{method:"POST",body:JSON.stringify({name:name.trim(),category_type:type})});await loadAll();toast("Category added");}catch(error){toast(error.message);}}
   async function deleteTransaction(id){if(!confirm("Delete this transaction? This will remove it from your active records."))return;try{await request(`/transactions/${id}`,{method:"DELETE"});await loadAll();toast("Transaction deleted");}catch(error){toast(error.message);}}
-  async function sendChat(event){event.preventDefault();const input=$("#chatInput"),message=input.value.trim();if(!message||state.busy)return;appendMessage("user",message);input.value="";state.busy=true;$("#sendChat").disabled=true;const thinking=appendMessage("assistant","ANTEMA is thinking…");
+  async function sendChat(event){event.preventDefault();const input=$("#chatInput"),message=input.value.trim();if(!message||state.busy)return;appendMessage("user",message);input.value="";state.busy=true;$("#sendChat").disabled=true;const thinking=appendMessage("assistant","ANTEMA is thinkingâ€¦");
     const d=state.dashboard;const financeContext=d?`Current finance snapshot (NPR): total balance ${money(d.totals.balance_paisa)}, income this month ${money(d.totals.income_paisa)}, expenses this month ${money(d.totals.expense_paisa)}, net cash flow ${money(d.totals.net_cashflow_paisa)}. Accounts: ${state.accounts.map(a=>`${a.name} (${a.account_type}): ${money(a.balance_paisa)}`).join("; ")||"none"}. Recent transactions: ${state.transactions.slice(0,12).map(t=>`${t.transaction_date} ${t.transaction_type} ${money(t.amount_paisa)} ${t.description||""}`).join("; ")||"none"}. Do not invent missing financial data. Clearly distinguish facts from suggestions.`:"No finance data available.";
     try{const response=await fetch("/api/ai",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({message:`You are ANTEMA, a careful personal finance assistant. Use only the finance facts below when discussing this user's actual finances. Do not claim to access or change records. Give practical, concise guidance. ${financeContext}\n\nUser question: ${message}`})});const data=await response.json();if(!response.ok)throw new Error(data.error||"AI request failed");thinking.remove();appendMessage("assistant",data.answer||"I couldn't generate a response.");}
     catch(error){thinking.remove();appendMessage("assistant",`I couldn't reach your local AI: ${error.message}. Check that Ollama is running and try again.`);}
@@ -462,7 +505,7 @@
       return `<article class="panel" style="margin-bottom:14px">
         <div style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap">
           <div><strong>${escapeHTML(b.category_name || categoryName(b.category_id))}</strong>
-          <div class="muted-text">${escapeHTML(b.period)} · ${dateLabel(b.start_date)} – ${b.end_date ? dateLabel(b.end_date) : "No end date"}</div></div>
+          <div class="muted-text">${escapeHTML(b.period)} Â· ${dateLabel(b.start_date)} â€“ ${b.end_date ? dateLabel(b.end_date) : "No end date"}</div></div>
           <div class="row-actions"><button data-budget-edit="${escapeHTML(b.id)}" title="Edit">${icon("pencil")}</button><button data-budget-delete="${escapeHTML(b.id)}" title="Delete">${icon("trash-2")}</button></div>
         </div>
         <div style="display:flex;justify-content:space-between;margin-top:18px;gap:10px"><strong>${money(spent)} spent</strong><span>of ${money(limit)}</span></div>
@@ -486,12 +529,12 @@
       const percent = target > 0 ? Math.min(100, saved / target * 100) : 0;
       return `<article class="panel" style="margin-bottom:14px">
         <div style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap">
-          <div><strong>${escapeHTML(g.name)}</strong><div class="muted-text">Target date: ${dateLabel(g.target_date)} · ${escapeHTML(g.status)}</div></div>
+          <div><strong>${escapeHTML(g.name)}</strong><div class="muted-text">Target date: ${dateLabel(g.target_date)} Â· ${escapeHTML(g.status)}</div></div>
           <div class="row-actions"><button data-goal-edit="${escapeHTML(g.id)}" title="Edit">${icon("pencil")}</button><button data-goal-delete="${escapeHTML(g.id)}" title="Delete">${icon("trash-2")}</button></div>
         </div>
         <div style="display:flex;justify-content:space-between;margin-top:18px;gap:10px"><strong>${money(saved)} saved</strong><span>of ${money(target)}</span></div>
         <div style="height:9px;background:var(--line);border-radius:20px;overflow:hidden;margin:10px 0"><div style="height:100%;width:${percent}%;background:var(--green);border-radius:20px"></div></div>
-        <small>${percent.toFixed(1)}% complete · ${money(Math.max(0,target-saved))} remaining</small>
+        <small>${percent.toFixed(1)}% complete Â· ${money(Math.max(0,target-saved))} remaining</small>
         ${g.notes ? `<p class="muted-text">${escapeHTML(g.notes)}</p>` : ""}
       </article>`;
     }).join("");
@@ -632,5 +675,5 @@
     document.addEventListener("keydown",e=>{if(e.key==="Escape"){closeTransaction();closeAccount();closeAccountPicker();$("#sidebar").classList.remove("open");}});
     window.addEventListener("resize",()=>{if(state.dashboard)drawChart();});
   }
-  document.addEventListener("DOMContentLoaded",async()=>{bindEvents();refreshIcons();$("#transactionDate").value=dateToday();const authenticated=await window.ANTEMA_AUTH.init();if(authenticated)loadAll();});
+  document.addEventListener("DOMContentLoaded",async()=>{bindEvents();refreshIcons();$("#transactionDate").value=dateToday();const authenticated=await window.ANTEMA_AUTH.init();console.log("[ANTEMA DEBUG] Authenticated:",authenticated);console.log("[ANTEMA DEBUG] Auth object:",window.ANTEMA_AUTH);if(authenticated){console.log("[ANTEMA DEBUG] Loading finance data...");await loadAll();console.log("[ANTEMA DEBUG] Accounts after load:",state.accounts);}else{console.error("[ANTEMA DEBUG] Finance data not loaded because authentication returned false.");}});
 })();

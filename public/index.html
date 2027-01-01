@@ -1,4 +1,4 @@
-﻿<!doctype html>
+<!doctype html>
 <html lang="en">
 <head>
   <meta charset="utf-8">
@@ -116,27 +116,31 @@
         <section class="page-view" id="page-accounts">
           <div class="accounts-hub font-sans antialiased">
             <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
-              <header class="accounts-glass rounded-3xl p-5 sm:p-6 mb-6 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-5">
-                <div>
-                  <div class="flex items-center gap-2.5 mb-1.5">
-                    <span class="inline-flex h-2.5 w-2.5 rounded-full bg-emerald-400 shadow-[0_0_12px_rgba(52,211,153,0.9)]"></span>
-                    <span class="text-xs font-semibold uppercase tracking-[0.18em] text-slate-400">Nepal Digital Banking Hub</span>
-                  </div>
-                  <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight text-white">Accounts &amp; Cards</h1>
-                  <p class="text-sm text-slate-400 mt-1">Manage your Nepali digital wallets and Visa debit cards in one unified view.</p>
+              <header class="accounts-hero mb-6">
+                <div class="accounts-hero-copy">
+                  <div class="accounts-kicker"><span class="accounts-live-dot"></span> NEPAL DIGITAL BANKING HUB <span class="nepal-flag">🇳🇵</span></div>
+                  <h1>Accounts &amp; Cards</h1>
+                  <p>Manage your Nepali digital wallets and Visa debit cards in one unified view.</p>
                 </div>
-                <div class="flex flex-col sm:flex-row sm:items-center gap-4">
-                  <div class="rounded-2xl bg-white/[0.04] border border-white/10 px-5 py-3">
-                    <div class="flex items-center justify-between gap-4">
-                      <span class="text-xs font-medium text-slate-400 uppercase tracking-wider">Total Net Balance</span>
-                      <button id="toggleTotalBtn" type="button" class="text-xs text-slate-300 hover:text-white transition" title="Hide or show total balance">Hide</button>
-                    </div>
-                    <div id="totalBalanceDisplay" class="text-xl sm:text-2xl font-bold font-mono text-white mt-0.5">Rs. 0.00</div>
-                  </div>
-                  <button id="openAddModalBtn" type="button" class="inline-flex items-center justify-center gap-2 rounded-2xl bg-white text-slate-950 font-semibold px-5 py-3.5 hover:bg-slate-200 active:scale-[0.98] transition shadow-lg shadow-white/10">
-                    <i data-lucide="plus" class="w-5 h-5"></i><span>Add Account / Card</span>
-                  </button>
+                <div class="accounts-hero-art" aria-hidden="true">
+                  <span class="mountain-back"></span><span class="mountain-front"></span><span class="temple-silhouette">◢</span>
                 </div>
+                <section class="accounts-summary" aria-label="Account summary">
+                <div class="summary-balance">
+                  <div class="summary-icon"><i data-lucide="wallet"></i></div>
+                  <div class="summary-balance-copy">
+                    <div class="summary-label">Total Net Balance <span class="summary-eye"><i data-lucide="eye"></i></span></div>
+                    <div id="totalBalanceDisplay" class="summary-total">Rs. 0.00</div>
+                  </div>
+                </div>
+                <div class="summary-metric"><i data-lucide="landmark"></i><strong id="bankCountDisplay">0</strong><span>Bank Cards</span></div>
+                <div class="summary-metric"><i data-lucide="wallet"></i><strong id="walletCountDisplay">0</strong><span>Wallets</span></div>
+                <div class="summary-metric"><i data-lucide="coins"></i><strong id="cashCountDisplay">0</strong><span>Cash Account</span></div>
+                <div class="summary-action">
+                  <button id="toggleTotalBtn" type="button" class="summary-hide" title="Hide or show total balance">Hide</button>
+                  <button id="openAddModalBtn" type="button" class="accounts-add-button"><i data-lucide="plus"></i><span>Add Account / Card</span></button>
+                </div>
+                </section>
               </header>
 
               <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
@@ -148,8 +152,8 @@
                 <div class="text-xs sm:text-sm text-slate-400">Tap any card or wallet to inspect details, reveal the saved account number, copy its ID, or review activity.</div>
               </div>
 
-              <div class="grid grid-cols-1 xl:grid-cols-12 gap-6 items-start">
-                <section class="xl:col-span-7 space-y-6">
+              <div class="accounts-content-grid">
+                <section class="accounts-card-sections space-y-6">
                   <div id="bankSection">
                     <div class="flex items-center justify-between mb-3 px-1">
                       <h2 class="text-xs font-bold uppercase tracking-[0.18em] text-slate-400">Visa Debit &amp; Bank Cards</h2>
@@ -165,7 +169,7 @@
                     <div id="walletsGrid" class="grid grid-cols-1 md:grid-cols-2 gap-5"></div>
                   </div>
                 </section>
-                <aside class="xl:col-span-5 accounts-glass rounded-3xl p-5 sm:p-6 xl:sticky xl:top-6" id="detailsPanel">
+                <aside class="accounts-glass accounts-details-panel rounded-3xl p-5 sm:p-6" id="detailsPanel">
                   <div class="text-sm text-slate-400">Your account details will appear here.</div>
                 </aside>
               </div>
@@ -178,13 +182,45 @@
                   <button id="closeAddModalBtn" type="button" class="p-2 rounded-xl text-slate-400 hover:text-white hover:bg-white/10 transition" aria-label="Close"><i data-lucide="x"></i></button>
                 </div>
                 <p class="text-sm text-slate-400 mb-5">Choose a Nepali banking partner or wallet, then enter your own account details. No bank or wallet is connected automatically.</p>
-                <div class="space-y-3 mb-5">
-                  <button data-quick-link="eSewa" class="w-full flex items-center justify-between p-3 rounded-2xl bg-white/5 hover:bg-white/10 border border-white/10 transition text-left"><span class="font-semibold text-white">eSewa Digital Wallet</span><span class="text-xs px-2.5 py-1 rounded-full bg-[#60BB46]/20 text-green-200">Wallet</span></button>
-                  <button data-quick-link="Khalti" class="w-full flex items-center justify-between p-3 rounded-2xl bg-white/5 hover:bg-white/10 border border-white/10 transition text-left"><span class="font-semibold text-white">Khalti Digital Wallet</span><span class="text-xs px-2.5 py-1 rounded-full bg-purple-500/20 text-purple-200">Wallet</span></button>
-                  <button data-quick-link="NIC ASIA Bank" class="w-full flex items-center justify-between p-3 rounded-2xl bg-white/5 hover:bg-white/10 border border-white/10 transition text-left"><span class="font-semibold text-white">NIC ASIA Bank Visa Card</span><span class="text-xs px-2.5 py-1 rounded-full bg-sky-500/20 text-sky-200">Bank</span></button>
-                  <button data-quick-link="Global IME Bank" class="w-full flex items-center justify-between p-3 rounded-2xl bg-white/5 hover:bg-white/10 border border-white/10 transition text-left"><span class="font-semibold text-white">Global IME Bank Visa Card</span><span class="text-xs px-2.5 py-1 rounded-full bg-sky-500/20 text-sky-200">Bank</span></button>
-                  <button data-quick-link="Nepal Bank Limited" class="w-full flex items-center justify-between p-3 rounded-2xl bg-white/5 hover:bg-white/10 border border-white/10 transition text-left"><span class="font-semibold text-white">Nepal Bank Limited Visa Card</span><span class="text-xs px-2.5 py-1 rounded-full bg-sky-500/20 text-sky-200">Bank</span></button>
-                </div>
+                <div class="space-y-3 mb-5 max-h-96 overflow-y-auto pr-1">
+<button data-quick-link="Agricultural Development Bank" class="w-full flex items-center justify-between gap-3 p-3 rounded-2xl bg-white/5 hover:bg-white/10 border border-white/10 transition text-left"><span class="font-semibold text-white">Agricultural Development Bank</span><span class="text-xs px-2.5 py-1 rounded-full bg-white/10 text-slate-300">Bank</span></button>
+<button data-quick-link="Citizens Bank International" class="w-full flex items-center justify-between gap-3 p-3 rounded-2xl bg-white/5 hover:bg-white/10 border border-white/10 transition text-left"><span class="font-semibold text-white">Citizens Bank International</span><span class="text-xs px-2.5 py-1 rounded-full bg-white/10 text-slate-300">Bank</span></button>
+<button data-quick-link="Everest Bank" class="w-full flex items-center justify-between gap-3 p-3 rounded-2xl bg-white/5 hover:bg-white/10 border border-white/10 transition text-left"><span class="font-semibold text-white">Everest Bank</span><span class="text-xs px-2.5 py-1 rounded-full bg-white/10 text-slate-300">Bank</span></button>
+<button data-quick-link="Global IME Bank" class="w-full flex items-center justify-between gap-3 p-3 rounded-2xl bg-white/5 hover:bg-white/10 border border-white/10 transition text-left"><span class="font-semibold text-white">Global IME Bank</span><span class="text-xs px-2.5 py-1 rounded-full bg-white/10 text-slate-300">Bank</span></button>
+<button data-quick-link="Himalayan Bank" class="w-full flex items-center justify-between gap-3 p-3 rounded-2xl bg-white/5 hover:bg-white/10 border border-white/10 transition text-left"><span class="font-semibold text-white">Himalayan Bank</span><span class="text-xs px-2.5 py-1 rounded-full bg-white/10 text-slate-300">Bank</span></button>
+<button data-quick-link="Kumari Bank" class="w-full flex items-center justify-between gap-3 p-3 rounded-2xl bg-white/5 hover:bg-white/10 border border-white/10 transition text-left"><span class="font-semibold text-white">Kumari Bank</span><span class="text-xs px-2.5 py-1 rounded-full bg-white/10 text-slate-300">Bank</span></button>
+<button data-quick-link="Laxmi Sunrise Bank" class="w-full flex items-center justify-between gap-3 p-3 rounded-2xl bg-white/5 hover:bg-white/10 border border-white/10 transition text-left"><span class="font-semibold text-white">Laxmi Sunrise Bank</span><span class="text-xs px-2.5 py-1 rounded-full bg-white/10 text-slate-300">Bank</span></button>
+<button data-quick-link="Machhapuchchhre Bank" class="w-full flex items-center justify-between gap-3 p-3 rounded-2xl bg-white/5 hover:bg-white/10 border border-white/10 transition text-left"><span class="font-semibold text-white">Machhapuchchhre Bank</span><span class="text-xs px-2.5 py-1 rounded-full bg-white/10 text-slate-300">Bank</span></button>
+<button data-quick-link="Nabil Bank" class="w-full flex items-center justify-between gap-3 p-3 rounded-2xl bg-white/5 hover:bg-white/10 border border-white/10 transition text-left"><span class="font-semibold text-white">Nabil Bank</span><span class="text-xs px-2.5 py-1 rounded-full bg-white/10 text-slate-300">Bank</span></button>
+<button data-quick-link="Nepal Bank Limited" class="w-full flex items-center justify-between gap-3 p-3 rounded-2xl bg-white/5 hover:bg-white/10 border border-white/10 transition text-left"><span class="font-semibold text-white">Nepal Bank Limited</span><span class="text-xs px-2.5 py-1 rounded-full bg-white/10 text-slate-300">Bank</span></button>
+<button data-quick-link="Nepal Investment Mega Bank" class="w-full flex items-center justify-between gap-3 p-3 rounded-2xl bg-white/5 hover:bg-white/10 border border-white/10 transition text-left"><span class="font-semibold text-white">Nepal Investment Mega Bank</span><span class="text-xs px-2.5 py-1 rounded-full bg-white/10 text-slate-300">Bank</span></button>
+<button data-quick-link="NMB Bank" class="w-full flex items-center justify-between gap-3 p-3 rounded-2xl bg-white/5 hover:bg-white/10 border border-white/10 transition text-left"><span class="font-semibold text-white">NMB Bank</span><span class="text-xs px-2.5 py-1 rounded-full bg-white/10 text-slate-300">Bank</span></button>
+<button data-quick-link="NIC ASIA Bank" class="w-full flex items-center justify-between gap-3 p-3 rounded-2xl bg-white/5 hover:bg-white/10 border border-white/10 transition text-left"><span class="font-semibold text-white">NIC ASIA Bank</span><span class="text-xs px-2.5 py-1 rounded-full bg-white/10 text-slate-300">Bank</span></button>
+<button data-quick-link="Prabhu Bank" class="w-full flex items-center justify-between gap-3 p-3 rounded-2xl bg-white/5 hover:bg-white/10 border border-white/10 transition text-left"><span class="font-semibold text-white">Prabhu Bank</span><span class="text-xs px-2.5 py-1 rounded-full bg-white/10 text-slate-300">Bank</span></button>
+<button data-quick-link="Prime Commercial Bank" class="w-full flex items-center justify-between gap-3 p-3 rounded-2xl bg-white/5 hover:bg-white/10 border border-white/10 transition text-left"><span class="font-semibold text-white">Prime Commercial Bank</span><span class="text-xs px-2.5 py-1 rounded-full bg-white/10 text-slate-300">Bank</span></button>
+<button data-quick-link="Rastriya Banijya Bank" class="w-full flex items-center justify-between gap-3 p-3 rounded-2xl bg-white/5 hover:bg-white/10 border border-white/10 transition text-left"><span class="font-semibold text-white">Rastriya Banijya Bank</span><span class="text-xs px-2.5 py-1 rounded-full bg-white/10 text-slate-300">Bank</span></button>
+<button data-quick-link="Sanima Bank" class="w-full flex items-center justify-between gap-3 p-3 rounded-2xl bg-white/5 hover:bg-white/10 border border-white/10 transition text-left"><span class="font-semibold text-white">Sanima Bank</span><span class="text-xs px-2.5 py-1 rounded-full bg-white/10 text-slate-300">Bank</span></button>
+<button data-quick-link="Siddhartha Bank" class="w-full flex items-center justify-between gap-3 p-3 rounded-2xl bg-white/5 hover:bg-white/10 border border-white/10 transition text-left"><span class="font-semibold text-white">Siddhartha Bank</span><span class="text-xs px-2.5 py-1 rounded-full bg-white/10 text-slate-300">Bank</span></button>
+<button data-quick-link="Standard Chartered Bank" class="w-full flex items-center justify-between gap-3 p-3 rounded-2xl bg-white/5 hover:bg-white/10 border border-white/10 transition text-left"><span class="font-semibold text-white">Standard Chartered Bank</span><span class="text-xs px-2.5 py-1 rounded-full bg-white/10 text-slate-300">Bank</span></button>
+<button data-quick-link="Garima Bikas Bank" class="w-full flex items-center justify-between gap-3 p-3 rounded-2xl bg-white/5 hover:bg-white/10 border border-white/10 transition text-left"><span class="font-semibold text-white">Garima Bikas Bank</span><span class="text-xs px-2.5 py-1 rounded-full bg-white/10 text-slate-300">Bank</span></button>
+<button data-quick-link="Jyoti Bikas Bank" class="w-full flex items-center justify-between gap-3 p-3 rounded-2xl bg-white/5 hover:bg-white/10 border border-white/10 transition text-left"><span class="font-semibold text-white">Jyoti Bikas Bank</span><span class="text-xs px-2.5 py-1 rounded-full bg-white/10 text-slate-300">Bank</span></button>
+<button data-quick-link="Kamana Sewa Bikas Bank" class="w-full flex items-center justify-between gap-3 p-3 rounded-2xl bg-white/5 hover:bg-white/10 border border-white/10 transition text-left"><span class="font-semibold text-white">Kamana Sewa Bikas Bank</span><span class="text-xs px-2.5 py-1 rounded-full bg-white/10 text-slate-300">Bank</span></button>
+<button data-quick-link="Muktinath Bikas Bank" class="w-full flex items-center justify-between gap-3 p-3 rounded-2xl bg-white/5 hover:bg-white/10 border border-white/10 transition text-left"><span class="font-semibold text-white">Muktinath Bikas Bank</span><span class="text-xs px-2.5 py-1 rounded-full bg-white/10 text-slate-300">Bank</span></button>
+<button data-quick-link="Shine Resunga Development Bank" class="w-full flex items-center justify-between gap-3 p-3 rounded-2xl bg-white/5 hover:bg-white/10 border border-white/10 transition text-left"><span class="font-semibold text-white">Shine Resunga Development Bank</span><span class="text-xs px-2.5 py-1 rounded-full bg-white/10 text-slate-300">Bank</span></button>
+<button data-quick-link="Excel Development Bank" class="w-full flex items-center justify-between gap-3 p-3 rounded-2xl bg-white/5 hover:bg-white/10 border border-white/10 transition text-left"><span class="font-semibold text-white">Excel Development Bank</span><span class="text-xs px-2.5 py-1 rounded-full bg-white/10 text-slate-300">Bank</span></button>
+<button data-quick-link="Sindhu Bikas Bank" class="w-full flex items-center justify-between gap-3 p-3 rounded-2xl bg-white/5 hover:bg-white/10 border border-white/10 transition text-left"><span class="font-semibold text-white">Sindhu Bikas Bank</span><span class="text-xs px-2.5 py-1 rounded-full bg-white/10 text-slate-300">Bank</span></button>
+<button data-quick-link="eSewa" class="w-full flex items-center justify-between gap-3 p-3 rounded-2xl bg-white/5 hover:bg-white/10 border border-white/10 transition text-left"><span class="font-semibold text-white">eSewa</span><span class="text-xs px-2.5 py-1 rounded-full bg-white/10 text-slate-300">Wallet</span></button>
+<button data-quick-link="Khalti" class="w-full flex items-center justify-between gap-3 p-3 rounded-2xl bg-white/5 hover:bg-white/10 border border-white/10 transition text-left"><span class="font-semibold text-white">Khalti</span><span class="text-xs px-2.5 py-1 rounded-full bg-white/10 text-slate-300">Wallet</span></button>
+<button data-quick-link="IME Pay" class="w-full flex items-center justify-between gap-3 p-3 rounded-2xl bg-white/5 hover:bg-white/10 border border-white/10 transition text-left"><span class="font-semibold text-white">IME Pay</span><span class="text-xs px-2.5 py-1 rounded-full bg-white/10 text-slate-300">Wallet</span></button>
+<button data-quick-link="PrabhuPAY" class="w-full flex items-center justify-between gap-3 p-3 rounded-2xl bg-white/5 hover:bg-white/10 border border-white/10 transition text-left"><span class="font-semibold text-white">PrabhuPAY</span><span class="text-xs px-2.5 py-1 rounded-full bg-white/10 text-slate-300">Wallet</span></button>
+<button data-quick-link="CellPay" class="w-full flex items-center justify-between gap-3 p-3 rounded-2xl bg-white/5 hover:bg-white/10 border border-white/10 transition text-left"><span class="font-semibold text-white">CellPay</span><span class="text-xs px-2.5 py-1 rounded-full bg-white/10 text-slate-300">Wallet</span></button>
+<button data-quick-link="Moru" class="w-full flex items-center justify-between gap-3 p-3 rounded-2xl bg-white/5 hover:bg-white/10 border border-white/10 transition text-left"><span class="font-semibold text-white">Moru</span><span class="text-xs px-2.5 py-1 rounded-full bg-white/10 text-slate-300">Wallet</span></button>
+<button data-quick-link="MyPay" class="w-full flex items-center justify-between gap-3 p-3 rounded-2xl bg-white/5 hover:bg-white/10 border border-white/10 transition text-left"><span class="font-semibold text-white">MyPay</span><span class="text-xs px-2.5 py-1 rounded-full bg-white/10 text-slate-300">Wallet</span></button>
+<button data-quick-link="Namaste Pay" class="w-full flex items-center justify-between gap-3 p-3 rounded-2xl bg-white/5 hover:bg-white/10 border border-white/10 transition text-left"><span class="font-semibold text-white">Namaste Pay</span><span class="text-xs px-2.5 py-1 rounded-full bg-white/10 text-slate-300">Wallet</span></button>
+<button data-quick-link="Cash" class="w-full flex items-center justify-between gap-3 p-3 rounded-2xl bg-white/5 hover:bg-white/10 border border-white/10 transition text-left"><span class="font-semibold text-white">Cash</span><span class="text-xs px-2.5 py-1 rounded-full bg-white/10 text-slate-300">Cash</span></button>
+<button data-quick-link="Cooperative" class="w-full flex items-center justify-between gap-3 p-3 rounded-2xl bg-white/5 hover:bg-white/10 border border-white/10 transition text-left"><span class="font-semibold text-white">Cooperative</span><span class="text-xs px-2.5 py-1 rounded-full bg-white/10 text-slate-300">Savings</span></button>
+<button data-quick-link="Microfinance" class="w-full flex items-center justify-between gap-3 p-3 rounded-2xl bg-white/5 hover:bg-white/10 border border-white/10 transition text-left"><span class="font-semibold text-white">Microfinance</span><span class="text-xs px-2.5 py-1 rounded-full bg-white/10 text-slate-300">Savings</span></button>
+</div>
                 <button id="cancelAddModalBtn" type="button" class="w-full rounded-xl border border-white/10 px-4 py-3 text-sm font-semibold text-slate-300 hover:bg-white/5 transition">Cancel</button>
               </div>
             </div>
@@ -232,15 +268,59 @@
       <input type="hidden" id="editAccountId">
       <label>Account provider
         <select id="accountInstitution">
-          <option value="">Custom / Not listed</option>
-          <option value="eSewa">eSewa</option>
-          <option value="Khalti">Khalti</option>
-          <option value="NIC ASIA Bank">NIC ASIA Bank</option>
-          <option value="Global IME Bank">Global IME Bank</option>
-          <option value="Nepal Bank Limited">Nepal Bank Limited</option>
-          <option value="Other Bank">Other Bank</option>
-          <option value="Cash">Cash</option>
-        </select>
+<option value="">Custom / Not listed</option>
+<optgroup label="Commercial Banks">
+<option value="Agricultural Development Bank">Agricultural Development Bank</option>
+<option value="Citizens Bank International">Citizens Bank International</option>
+<option value="Everest Bank">Everest Bank</option>
+<option value="Global IME Bank">Global IME Bank</option>
+<option value="Himalayan Bank">Himalayan Bank</option>
+<option value="Kumari Bank">Kumari Bank</option>
+<option value="Laxmi Sunrise Bank">Laxmi Sunrise Bank</option>
+<option value="Machhapuchchhre Bank">Machhapuchchhre Bank</option>
+<option value="Nabil Bank">Nabil Bank</option>
+<option value="Nepal Bank Limited">Nepal Bank Limited</option>
+<option value="Nepal Investment Mega Bank">Nepal Investment Mega Bank</option>
+<option value="NMB Bank">NMB Bank</option>
+<option value="NIC ASIA Bank">NIC ASIA Bank</option>
+<option value="Prabhu Bank">Prabhu Bank</option>
+<option value="Prime Commercial Bank">Prime Commercial Bank</option>
+<option value="Rastriya Banijya Bank">Rastriya Banijya Bank</option>
+<option value="Sanima Bank">Sanima Bank</option>
+<option value="Siddhartha Bank">Siddhartha Bank</option>
+<option value="Standard Chartered Bank">Standard Chartered Bank</option>
+</optgroup>
+<optgroup label="Development Banks">
+<option value="Garima Bikas Bank">Garima Bikas Bank</option>
+<option value="Jyoti Bikas Bank">Jyoti Bikas Bank</option>
+<option value="Kamana Sewa Bikas Bank">Kamana Sewa Bikas Bank</option>
+<option value="Muktinath Bikas Bank">Muktinath Bikas Bank</option>
+<option value="Shine Resunga Development Bank">Shine Resunga Development Bank</option>
+<option value="Excel Development Bank">Excel Development Bank</option>
+<option value="Sindhu Bikas Bank">Sindhu Bikas Bank</option>
+</optgroup>
+<optgroup label="Finance and Cooperatives">
+<option value="Goodwill Finance">Goodwill Finance</option>
+<option value="ICFC Finance">ICFC Finance</option>
+<option value="Manjushree Finance">Manjushree Finance</option>
+<option value="Pokhara Finance">Pokhara Finance</option>
+<option value="Reliance Finance">Reliance Finance</option>
+<option value="Cooperative">Cooperative</option>
+<option value="Microfinance">Microfinance</option>
+</optgroup>
+<optgroup label="Digital Wallets">
+<option value="eSewa">eSewa</option>
+<option value="Khalti">Khalti</option>
+<option value="IME Pay">IME Pay</option>
+<option value="PrabhuPAY">PrabhuPAY</option>
+<option value="CellPay">CellPay</option>
+<option value="Moru">Moru</option>
+<option value="MyPay">MyPay</option>
+<option value="Namaste Pay">Namaste Pay</option>
+</optgroup>
+<option value="Cash">Cash</option>
+<option value="Other Bank">Other Bank</option>
+</select>
       </label>
       <label>Account name<input id="accountName" maxlength="80" placeholder="e.g. My main account" required></label>
       <label>Account type<select id="accountType">

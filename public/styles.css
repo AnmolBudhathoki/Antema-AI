@@ -99,3 +99,188 @@
 @media (prefers-reduced-motion: reduce) {
   .accounts-hub .card-3d { transition:none; }
 }
+
+
+/* ANTEMA ACCOUNTS HUB — visual match to the approved Nepal banking mockup */
+#page-accounts { padding: 0; }
+.accounts-hub {
+  max-width: 100%;
+  border: 0;
+  border-radius: 0;
+  background:
+    radial-gradient(ellipse at 78% 2%,rgba(91,49,171,.22),transparent 32%),
+    radial-gradient(ellipse at 16% 35%,rgba(28,71,157,.16),transparent 35%),
+    linear-gradient(145deg,#080d20 0%,#070b19 56%,#0b1026 100%);
+  min-height: 760px;
+}
+.accounts-hub > .max-w-7xl { max-width: 1600px; padding-top: 20px; padding-bottom: 26px; }
+.accounts-hub .accounts-hero {
+  min-height: 112px; position: relative; overflow: hidden; display:flex; align-items:center;
+  padding: 22px 26px; border-radius: 22px;
+  background: linear-gradient(100deg,#101a3c 0%,#121c43 46%,rgba(31,28,76,.8) 68%,#11172f 100%);
+  border:1px solid rgba(120,145,255,.18);
+  box-shadow:0 18px 44px rgba(0,0,0,.22);
+}
+.accounts-hero-copy { position:relative; z-index:2; }
+.accounts-kicker { display:flex; align-items:center; gap:9px; color:#b6c5f3; font-size:10px; font-weight:800; letter-spacing:2px; }
+.accounts-live-dot { width:8px;height:8px;border-radius:50%;background:#48df9a;box-shadow:0 0 12px #48df9a; }
+.nepal-flag { font-size:15px; letter-spacing:0; }
+.accounts-hero h1 { margin:9px 0 4px; color:#fff; font:700 clamp(24px,3vw,34px)/1.1 var(--display); letter-spacing:-1px; }
+.accounts-hero p { margin:0; color:#c1c9e3; font-size:13px; }
+.accounts-hero-art { position:absolute; right:0; top:0; bottom:0; width:52%; overflow:hidden; opacity:.88;
+  background:linear-gradient(90deg,#121b3b 0%,rgba(18,27,59,.28) 35%,rgba(29,31,83,.15) 100%); }
+.accounts-hero-art:before { content:""; position:absolute; inset:0; background:linear-gradient(90deg,#121b3b 0%,transparent 65%),linear-gradient(0deg,rgba(8,13,32,.2),transparent); z-index:2; }
+.mountain-back,.mountain-front { position:absolute; bottom:-5px; right:4%; width:78%; height:95%; background:linear-gradient(145deg,#b4c8f4,#4e6aa9 58%,#24365f); clip-path:polygon(0 100%,23% 36%,35% 61%,53% 0,70% 56%,82% 27%,100% 100%); }
+.mountain-back { opacity:.5; transform:scale(1.18); right:14%; }
+.mountain-front { background:linear-gradient(145deg,#e0e8ff,#829acb 48%,#2d426e); opacity:.65; }
+.temple-silhouette { position:absolute; z-index:3; right:4%; bottom:12px; color:#c7a6a1; font-size:55px; text-shadow:0 0 18px #d6a5a5; }
+.accounts-summary { display:grid; grid-template-columns:minmax(270px,1.5fr) repeat(3,minmax(95px,.55fr)) minmax(205px,1fr); align-items:center; gap:0;
+  min-height:132px; padding:18px 22px; border-radius:22px;
+  background:linear-gradient(105deg,rgba(71,30,116,.92),rgba(17,37,91,.96) 48%,rgba(100,25,93,.88));
+  border:1px solid rgba(224,75,231,.75); box-shadow:0 15px 42px rgba(0,0,0,.28),inset 0 1px rgba(255,255,255,.1); }
+.summary-balance { display:flex; align-items:center; gap:18px; min-width:0; }
+.summary-icon { width:76px;height:76px; flex:none; display:grid;place-items:center;border-radius:50%;background:linear-gradient(145deg,#9a39bb,#d6298c);box-shadow:0 8px 30px #d72e9a55;color:white; }
+.summary-icon svg { width:34px;height:34px; }
+.summary-label { color:#f0eaff; font-size:13px; font-weight:600; }
+.summary-eye { display:inline-flex; margin-left:7px; opacity:.75; }
+.summary-eye svg { width:14px;height:14px; }
+.summary-total { color:white; font:700 clamp(22px,2.6vw,34px)/1.25 var(--display); letter-spacing:-1px; white-space:nowrap; }
+.summary-metric { min-height:78px; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:3px; border-left:1px solid rgba(255,255,255,.17); color:#d9e5ff; }
+.summary-metric svg { width:22px;height:22px;color:#b9d5ff; }
+.summary-metric strong { color:white;font:700 20px var(--display); }
+.summary-metric span { font-size:11px;color:#e1e5f4;white-space:nowrap; }
+.summary-action { display:flex; flex-direction:column; align-items:flex-end; gap:9px; }
+.summary-hide { color:#f4d7f0;font-size:10px;background:transparent;border:0; }
+.accounts-add-button { display:flex;align-items:center;justify-content:center;gap:9px;min-height:54px;padding:0 22px;border:0;border-radius:18px;background:linear-gradient(100deg,#ed2185,#d82b9d);color:white;font-size:13px;font-weight:800;box-shadow:0 8px 22px #e52a9650;white-space:nowrap; }
+.accounts-add-button:hover { filter:brightness(1.1);transform:translateY(-1px); }
+.accounts-add-button svg { width:21px;height:21px; }
+.accounts-hub .filter-tab { border:1px solid rgba(126,148,220,.25);background:rgba(9,17,42,.65);color:#d8e2ff; }
+.accounts-hub .filter-tab.bg-white { background:linear-gradient(100deg,#ef2788,#d42d9e)!important;color:white!important;border-color:transparent;box-shadow:0 8px 22px #e52a9640; }
+.accounts-content-grid { display:grid;grid-template-columns:minmax(0,1fr);gap:18px; }
+.accounts-card-sections { display:grid;grid-template-columns:minmax(0,1fr);gap:18px; }
+#bankSection,#walletSection { padding:17px 18px 19px;border:1px solid rgba(111,139,220,.25);border-radius:22px;background:linear-gradient(145deg,rgba(17,27,57,.9),rgba(11,17,39,.94));box-shadow:0 14px 35px rgba(0,0,0,.2); }
+#bankSection h2,#walletSection h2 { color:#f4f6ff;font-size:15px;letter-spacing:-.2px;text-transform:none; }
+#bankSection > div:first-child,#walletSection > div:first-child { margin-bottom:14px; }
+#bankSection > div:first-child h2:before { content:"";display:inline-block;width:22px;height:22px;margin-right:10px;vertical-align:middle;background:linear-gradient(145deg,#a9c5ff,#6f8fe0);clip-path:polygon(50% 0,100% 22%,100% 32%,90% 32%,90% 82%,100% 82%,100% 94%,0 94%,0 82%,10% 82%,10% 32%,0 32%,0 22%); }
+#walletSection > div:first-child h2:before { content:"";display:inline-block;width:22px;height:22px;margin-right:10px;vertical-align:middle;border-radius:7px;background:linear-gradient(145deg,#df75ff,#8e42df); }
+#bankCardsGrid { grid-template-columns:repeat(3,minmax(0,1fr));gap:16px; }
+#walletsGrid { grid-template-columns:repeat(4,minmax(0,1fr));gap:14px; }
+.accounts-hub .bank-card-visual { min-height:174px;padding:19px 20px;color:#10224b!important;background:linear-gradient(135deg,#fff 0%,#eaf1ff 62%,#c9d9f7 100%)!important;border:1px solid rgba(255,255,255,.8)!important;box-shadow:0 12px 28px rgba(0,0,0,.23); }
+.accounts-hub .bank-card-visual:after { content:"";position:absolute;right:-12px;bottom:-38px;width:62%;height:100px;opacity:.18;background:linear-gradient(135deg,#fff,#7ea8e8);clip-path:polygon(0 100%,36% 0,52% 45%,75% 8%,100% 100%); }
+.accounts-hub .bank-card-visual .text-white { color:#142650!important; }
+.accounts-hub .bank-card-visual .text-white\/75,.accounts-hub .bank-card-visual .text-white\/95,.accounts-hub .bank-card-visual .text-white\/65 { color:#243a67!important; }
+.accounts-hub .bank-card-visual .banking-brand-mark { color:#183b83;background:#dce7ff;border-color:#c2d4fa; }
+.accounts-hub .bank-card-visual .font-extrabold.italic { color:#1644b8!important;font-size:23px; }
+.accounts-hub .bg-esewa { background:linear-gradient(125deg,#087a49,#0c9a63 58%,#075e43)!important; }
+.accounts-hub .bg-khalti { background:linear-gradient(125deg,#4c1592,#7d2ac1 60%,#a442dc)!important; }
+.accounts-hub .bg-nicasia { background:linear-gradient(125deg,#a80d37,#df2455)!important; }
+.accounts-hub .bg-globalime { background:linear-gradient(125deg,#064b82,#125ba4 62%,#741b4c)!important; }
+.accounts-hub .bg-nbl { background:linear-gradient(125deg,#034a9a,#1467c9)!important; }
+.accounts-hub .card-3d:not(.bank-card-visual) { min-height:174px;padding:18px;border-radius:18px; }
+.accounts-details-panel { margin-top:0; }
+.accounts-hub .account-empty { min-height:115px;display:flex;align-items:center;justify-content:center;text-align:center; }
+@media(max-width:1180px) {
+  .accounts-summary { grid-template-columns:minmax(220px,1.4fr) repeat(3,minmax(78px,.5fr)); }
+  .summary-action { grid-column:1/-1;flex-direction:row;justify-content:flex-end;align-items:center;margin-top:10px; }
+  #bankCardsGrid { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  #walletsGrid { grid-template-columns:repeat(2,minmax(0,1fr)); }
+}
+@media(max-width:680px) {
+  .accounts-hub > .max-w-7xl { padding:14px 12px 20px; }
+  .accounts-hub .accounts-hero { padding:18px;min-height:130px; }
+  .accounts-hero-art { width:58%;opacity:.45; }
+  .accounts-hero p { max-width:250px;line-height:1.5; }
+  .accounts-summary { grid-template-columns:repeat(3,1fr);gap:12px;padding:16px; }
+  .summary-balance { grid-column:1/-1; }
+  .summary-icon { width:52px;height:52px; }
+  .summary-icon svg { width:25px;height:25px; }
+  .summary-metric { border-left:0;border-top:1px solid rgba(255,255,255,.15);padding-top:10px; }
+  .summary-action { grid-column:1/-1;flex-direction:row;justify-content:space-between;margin-top:0; }
+  .accounts-add-button { min-height:44px;padding:0 13px;font-size:11px; }
+  #bankCardsGrid,#walletsGrid { grid-template-columns:1fr; }
+  #bankSection,#walletSection { padding:14px; }
+}
+
+
+/* ACCOUNTS MOCKUP MATCH — scoped exclusively to #page-accounts */
+#page-accounts .accounts-hub {
+  background:
+    radial-gradient(ellipse at 100% 0%,rgba(92,35,145,.15),transparent 38%),
+    radial-gradient(ellipse at 0% 55%,rgba(17,75,52,.12),transparent 35%),
+    linear-gradient(135deg,#07100f 0%,#080d18 55%,#100d1d 100%);
+}
+#page-accounts .accounts-hub > .max-w-7xl { max-width:1500px; padding:26px 28px 34px; }
+#page-accounts .accounts-hero {
+  display:grid; grid-template-columns:minmax(0,1fr) auto; align-items:center; gap:24px;
+  min-height:110px; padding:18px 20px; margin-bottom:20px;
+  background:linear-gradient(105deg,rgba(11,23,31,.97),rgba(15,18,34,.98));
+  border:1px solid rgba(148,163,184,.15); border-radius:20px;
+  box-shadow:0 14px 36px rgba(0,0,0,.25);
+}
+#page-accounts .accounts-hero-copy { min-width:0; }
+#page-accounts .accounts-hero h1 { font-size:26px; margin:7px 0 4px; letter-spacing:-1.2px; }
+#page-accounts .accounts-hero p { font-size:12px; color:#9caabd; }
+#page-accounts .accounts-hero-art { display:none; }
+#page-accounts .accounts-summary {
+  display:flex; align-items:center; gap:14px; min-height:0; margin:0; padding:0;
+  border:0; background:none; box-shadow:none; border-radius:0;
+}
+#page-accounts .summary-icon,.summary-metric { display:none!important; }
+#page-accounts .summary-balance { display:block; padding:10px 16px; border-radius:15px; background:rgba(30,36,54,.68); border:1px solid rgba(148,163,184,.16); }
+#page-accounts .summary-label { color:#9caabd; font-size:9px; text-transform:uppercase; letter-spacing:1.1px; }
+#page-accounts .summary-eye { display:none; }
+#page-accounts .summary-total { font-size:22px; letter-spacing:0; font-family:ui-monospace,monospace; }
+#page-accounts .summary-action { flex-direction:row; align-items:center; gap:12px; }
+#page-accounts .summary-hide { order:0; color:#9caabd; font-size:10px; }
+#page-accounts .accounts-add-button { min-height:44px; padding:0 17px; border-radius:13px; background:#fff; color:#10131c; box-shadow:none; font-size:12px; }
+#page-accounts .accounts-add-button:hover { background:#e9edf5; }
+#page-accounts .accounts-content-grid { grid-template-columns:minmax(0,1.38fr) minmax(340px,.92fr); gap:20px; align-items:start; }
+#page-accounts .accounts-card-sections { display:flex; flex-direction:column; gap:18px; }
+#page-accounts #bankSection,#page-accounts #walletSection {
+  padding:0; border:0; border-radius:0; background:transparent; box-shadow:none;
+}
+#page-accounts #bankSection h2,#page-accounts #walletSection h2 {
+  color:#9ba9bc; font-size:10px; font-weight:800; letter-spacing:1.8px; text-transform:uppercase;
+}
+#page-accounts #bankSection > div:first-child,#page-accounts #walletSection > div:first-child { margin-bottom:9px; }
+#page-accounts #bankSection h2:before,#page-accounts #walletSection h2:before { display:none; }
+#page-accounts #bankCardsGrid,#page-accounts #walletsGrid { grid-template-columns:repeat(2,minmax(0,1fr)); gap:14px; }
+#page-accounts .bank-card-visual {
+  min-height:174px; padding:18px 19px; color:#fff!important;
+  border:1px solid rgba(255,255,255,.15)!important; border-radius:20px!important;
+  box-shadow:0 12px 26px rgba(0,0,0,.28);
+}
+#page-accounts .bank-card-visual .text-white,
+#page-accounts .bank-card-visual .text-white\/75,
+#page-accounts .bank-card-visual .text-white\/95,
+#page-accounts .bank-card-visual .text-white\/65 { color:#fff!important; }
+#page-accounts .bank-card-visual .font-extrabold.italic { color:#fff!important; }
+#page-accounts .bg-nicasia { background:linear-gradient(125deg,#600d20,#a9132b 62%,#d51e3b)!important; }
+#page-accounts .bg-globalime { background:linear-gradient(125deg,#254b69,#07365d 60%,#5a1c3c)!important; }
+#page-accounts .bg-nbl { background:linear-gradient(125deg,#073b83,#0754b2 65%,#1767cf)!important; }
+#page-accounts .bg-esewa { background:linear-gradient(125deg,#315b35,#398d3c 60%,#62b94b)!important; }
+#page-accounts .bg-khalti { background:linear-gradient(125deg,#4d276e,#652d8c 60%,#783a9e)!important; }
+#page-accounts .card-3d:not(.bank-card-visual) {
+  min-height:172px; padding:18px; border-radius:20px!important;
+  border:1px solid rgba(255,255,255,.13);
+}
+#page-accounts .accounts-details-panel {
+  position:sticky; top:18px; padding:20px; border-radius:22px;
+  background:linear-gradient(145deg,rgba(17,24,40,.97),rgba(13,18,32,.98));
+  border:1px solid rgba(148,163,184,.16); box-shadow:0 16px 36px rgba(0,0,0,.28);
+}
+#page-accounts .accounts-hub .filter-tab { background:rgba(17,25,39,.8); border:1px solid rgba(148,163,184,.14); color:#aab6c7; }
+#page-accounts .accounts-hub .filter-tab.bg-white { background:#fff!important; color:#111827!important; box-shadow:none; }
+#page-accounts .account-tx-row { background:rgba(255,255,255,.035); border:1px solid rgba(148,163,184,.1); border-radius:14px; }
+@media(max-width:900px) {
+  #page-accounts .accounts-content-grid { grid-template-columns:1fr; }
+  #page-accounts .accounts-details-panel { position:static; }
+}
+@media(max-width:680px) {
+  #page-accounts .accounts-hub > .max-w-7xl { padding:14px 12px 22px; }
+  #page-accounts .accounts-hero { grid-template-columns:1fr; gap:12px; padding:16px; }
+  #page-accounts .accounts-summary { justify-content:space-between; flex-wrap:wrap; }
+  #page-accounts .summary-total { font-size:18px; }
+  #page-accounts #bankCardsGrid,#page-accounts #walletsGrid { grid-template-columns:1fr; }
+  #page-accounts .accounts-add-button { min-height:40px; padding:0 11px; font-size:11px; }
+}
