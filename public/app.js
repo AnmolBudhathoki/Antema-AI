@@ -136,70 +136,28 @@
   function renderAccounts() {
     const active = state.accounts.filter(a => a.deleted_at == null && a.is_active !== false);
     const providerGrid = $("#providerGrid");
+    if (!providerGrid) return;
 
-    if (providerGrid) {
-      providerGrid.innerHTML = accountProviders.map(p => {
-        const count = active.filter(a => a.institution === p.name).length;
-        return `<article class="provider-card">
-          <div class="provider-card-top">
-            <span class="provider-logo" style="--provider-color:${p.color}">${providerLogoHTML(p)}</span>
-            <span class="provider-category">${p.type === "wallet" ? "DIGITAL WALLET" : p.type === "cash" ? "CASH" : "BANK ACCOUNT"}</span>
-          </div>
-          <h3>${escapeHTML(p.name)}</h3>
-          <p>${count ? count + " account(s) added" : "Ready to connect"}</p>
-          <button type="button" class="provider-add-button" ${count ? `data-provider-view="${escapeHTML(p.name)}"` : `data-provider-add="${escapeHTML(p.name)}"`}>${count ? "View balance" : `<span>+</span> Add ${escapeHTML(p.name)}`}</button>
-        </article>`;
-      }).join("");
-    }
+    providerGrid.innerHTML = accountProviders.map(p => {
+      const accounts = active.filter(a => (a.institution || a.name) === p.name);
+      const totalBalance = accounts.reduce((sum, a) => sum + Number(a.balance_paisa || 0), 0);
+      const hasAccounts = accounts.length > 0;
 
-    $("#accountGrid").innerHTML = active.length ? active.map(a => {
-      const provider = a.institution || a.name;
-      const number = a.account_number ? "•••• " + a.account_number.slice(-4) : "No account number added";
-      return `<article class="account-card" data-account-card="${escapeHTML(a.id)}">
-        <div class="account-card-top">
-          <span class="account-symbol">${icon(accountIcon(a.account_type))}</span>
-          <span class="account-type">${escapeHTML(a.account_type)}</span>
+      return `<article class="provider-card">
+        <div class="provider-card-top">
+          <span class="provider-logo" style="--provider-color:${p.color}">${providerLogoHTML(p)}</span>
+          <span class="provider-category">${p.type === "wallet" ? "DIGITAL WALLET" : p.type === "cash" ? "CASH" : "BANK ACCOUNT"}</span>
         </div>
-        <div style="display:flex;align-items:center;gap:12px;margin:12px 0">
-          <span class="account-provider-mark">${escapeHTML(accountMark(provider))}</span>
-          <div><h3 style="margin:0">${escapeHTML(provider)}</h3><small style="color:var(--muted)">${escapeHTML(a.name)}</small></div>
-        </div>
-        <div class="balance">${money(a.balance_paisa)}</div>
-        <div class="opening">${escapeHTML(number)}</div>
-        <div class="opening">Opening balance · ${money(a.opening_balance_paisa)}</div>
-        <div style="display:flex;gap:8px;margin-top:16px">
-          <button type="button" class="small-outline" data-account-edit="${escapeHTML(a.id)}">Edit</button>
-          <button type="button" class="small-outline" data-account-delete="${escapeHTML(a.id)}">Archive</button>
-        </div>
+        <h3>${escapeHTML(p.name)}</h3>
+        <p>${hasAccounts ? accounts.length + " account(s) added" : "Ready to connect"}</p>
+        ${hasAccounts ? `<div class="provider-balance">${money(totalBalance)}</div>` : ""}
+        <button type="button" class="provider-add-button" ${hasAccounts ? 'data-provider-view="' + escapeHTML(p.name) + '"' : 'data-provider-add="' + escapeHTML(p.name) + '"'}>
+          ${hasAccounts ? "View balance" : '<span>+</span> Add ' + escapeHTML(p.name)}
+        </button>
       </article>`;
-    }).join("") : `<div class="empty-state">No accounts added yet. Choose a provider above to add your first account.</div>`;
+    }).join("");
   }
 
-  async function addProviderAccount(providerName) {
-    const provider = accountProviders.find(p => p.name === providerName);
-    if (!provider) return;
-
-    const button = document.querySelector('[data-provider-add="' + providerName + '"]');
-    if (button) button.disabled = true;
-
-    try {
-      await request("/accounts", {
-        method: "POST",
-        body: JSON.stringify({
-          name: provider.name,
-          institution: provider.name,
-          account_type: provider.type,
-          account_number: "",
-          opening_balance_paisa: 0
-        })
-      });
-      await loadAll();
-      toast(provider.name + " account added.");
-    } catch (error) {
-      toast(error.message || "Could not add account.");
-      if (button) button.disabled = false;
-    }
-  }
   function renderCategories() {
     const render=list=>list.length?list.map(c=>`<div class="category-item"><span>${escapeHTML(c.icon||"")} ${escapeHTML(c.name)}</span><small>${c.is_default?"Default":"Custom"}</small></div>`).join(""):`<div class="empty-state">No categories found.</div>`;
     $("#expenseCategories").innerHTML=render(state.categories.filter(c=>c.category_type==="expense"));
@@ -438,19 +396,18 @@
       $("#accountType").value = accountProviderType(provider);
       if (!$("#accountName").value.trim()) $("#accountName").value = provider;
     });
-    // PROVIDER_LOGOS_BALANCE_V2
+    // PROVIDER_BALANCE_INLINE_V1
     $("#providerGrid").addEventListener("click", event => {
       const add = event.target.closest("[data-provider-add]");
       const view = event.target.closest("[data-provider-view]");
       if (add) addProviderAccount(add.dataset.providerAdd);
       if (view) {
-        const account = state.accounts.find(a => a.institution === view.dataset.providerView && a.deleted_at == null && a.is_active !== false);
-        const card = account && document.querySelector('[data-account-card="' + account.id + '"]');
-        if (card) {
-          card.scrollIntoView({behavior:"smooth",block:"center"});
-          card.classList.add("account-card-highlight");
-          setTimeout(() => card.classList.remove("account-card-highlight"), 1800);
-        }
+        const accounts = state.accounts.filter(a =>
+          (a.institution || a.name) === view.dataset.providerView &&
+          a.deleted_at == null && a.is_active !== false
+        );
+        alert(accounts.map(a => a.name + ": " + money(a.balance_paisa)).join("\n") ||
+          "No saved account balance found.");
       }
     });
     $("#accountGrid").addEventListener("click", event => {
