@@ -116,9 +116,38 @@
     return marks[provider] || "ANT";
   }
 
+  // DIRECT_PROVIDER_CARDS_V1
+  const accountProviders = [
+    {name:"eSewa", type:"wallet", mark:"eS", color:"#42a83e"},
+    {name:"Khalti", type:"wallet", mark:"K", color:"#6941b8"},
+    {name:"NIC ASIA Bank", type:"bank", mark:"NIC", color:"#d52b36"},
+    {name:"Global IME Bank", type:"bank", mark:"G", color:"#2477bd"},
+    {name:"Nepal Bank Limited", type:"bank", mark:"NBL", color:"#25845b"},
+    {name:"Cash", type:"cash", mark:"Rs", color:"#b58a36"}
+  ];
+
   function renderAccounts() {
-    const accounts = state.accounts.filter(a => a.deleted_at == null && a.is_active !== false);
-    $("#accountGrid").innerHTML = accounts.length ? accounts.map(a => {
+    const active = state.accounts.filter(a => a.deleted_at == null && a.is_active !== false);
+    const providerGrid = $("#providerGrid");
+
+    if (providerGrid) {
+      providerGrid.innerHTML = accountProviders.map(p => {
+        const count = active.filter(a => a.institution === p.name).length;
+        return `<article class="provider-card">
+          <div class="provider-card-top">
+            <span class="provider-logo" style="--provider-color:${p.color}">${p.mark}</span>
+            <span class="provider-category">${p.type === "wallet" ? "DIGITAL WALLET" : p.type === "cash" ? "CASH" : "BANK ACCOUNT"}</span>
+          </div>
+          <h3>${escapeHTML(p.name)}</h3>
+          <p>${count ? count + " account(s) added" : "Ready to connect"}</p>
+          <button type="button" class="provider-add-button" data-provider-add="${escapeHTML(p.name)}">
+            <span>+</span> Add ${escapeHTML(p.name)}
+          </button>
+        </article>`;
+      }).join("");
+    }
+
+    $("#accountGrid").innerHTML = active.length ? active.map(a => {
       const provider = a.institution || a.name;
       const number = a.account_number ? "•••• " + a.account_number.slice(-4) : "No account number added";
       return `<article class="account-card">
@@ -127,7 +156,7 @@
           <span class="account-type">${escapeHTML(a.account_type)}</span>
         </div>
         <div style="display:flex;align-items:center;gap:12px;margin:12px 0">
-          <span style="width:46px;height:46px;border-radius:12px;display:grid;place-items:center;background:#242433;color:#f2c97d;font-weight:800;font-size:13px">${escapeHTML(accountMark(provider))}</span>
+          <span class="account-provider-mark">${escapeHTML(accountMark(provider))}</span>
           <div><h3 style="margin:0">${escapeHTML(provider)}</h3><small style="color:var(--muted)">${escapeHTML(a.name)}</small></div>
         </div>
         <div class="balance">${money(a.balance_paisa)}</div>
@@ -138,7 +167,33 @@
           <button type="button" class="small-outline" data-account-delete="${escapeHTML(a.id)}">Archive</button>
         </div>
       </article>`;
-    }).join("") : `<div class="empty-state">No accounts yet. Create an account to start tracking your money.</div>`;
+    }).join("") : `<div class="empty-state">No accounts added yet. Choose a provider above to add your first account.</div>`;
+  }
+
+  async function addProviderAccount(providerName) {
+    const provider = accountProviders.find(p => p.name === providerName);
+    if (!provider) return;
+
+    const button = document.querySelector('[data-provider-add="' + providerName + '"]');
+    if (button) button.disabled = true;
+
+    try {
+      await request("/accounts", {
+        method: "POST",
+        body: JSON.stringify({
+          name: provider.name,
+          institution: provider.name,
+          account_type: provider.type,
+          account_number: "",
+          opening_balance_paisa: 0
+        })
+      });
+      await loadAll();
+      toast(provider.name + " account added.");
+    } catch (error) {
+      toast(error.message || "Could not add account.");
+      if (button) button.disabled = false;
+    }
   }
   function renderCategories() {
     const render=list=>list.length?list.map(c=>`<div class="category-item"><span>${escapeHTML(c.icon||"")} ${escapeHTML(c.name)}</span><small>${c.is_default?"Default":"Custom"}</small></div>`).join(""):`<div class="empty-state">No categories found.</div>`;
@@ -368,7 +423,7 @@
     $("#goalList").addEventListener("click",e=>{const edit=e.target.closest("[data-goal-edit]"),del=e.target.closest("[data-goal-delete]");if(edit){const g=state.goals.find(x=>x.id===edit.dataset.goalEdit);if(g)addGoal(g);}if(del)deleteGoal(del.dataset.goalDelete);});
 
     ["topAddTransaction","addTransactionPage"].forEach(id=>$("#"+id).addEventListener("click",()=>{if(!state.accounts.some(a=>a.is_active!==0)){toast("Add an account before recording a transaction.");navigate("accounts");return;}openTransaction();}));
-    ["addAccountFromDash","addAccountPage"].forEach(id=>$("#"+id).addEventListener("click",openAccount));
+    const oldAddAccount = $("#addAccountFromDash"); if (oldAddAccount) oldAddAccount.addEventListener("click", () => navigate("accounts"));
     $("#closeModal").addEventListener("click",closeTransaction);$("#cancelModal").addEventListener("click",closeTransaction);
     $("#closeAccountModal").addEventListener("click",closeAccount);
     $("#cancelAccountModal").addEventListener("click",closeAccount);
@@ -377,6 +432,10 @@
       if (!provider) return;
       $("#accountType").value = accountProviderType(provider);
       if (!$("#accountName").value.trim()) $("#accountName").value = provider;
+    });
+    $("#providerGrid").addEventListener("click", event => {
+      const button = event.target.closest("[data-provider-add]");
+      if (button) addProviderAccount(button.dataset.providerAdd);
     });
     $("#accountGrid").addEventListener("click", event => {
       const edit = event.target.closest("[data-account-edit]");
