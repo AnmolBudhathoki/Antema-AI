@@ -107,85 +107,239 @@
     return "other";
   }
 
-  function accountMark(provider) {
-    const marks = {
-      "eSewa": "eS", "Khalti": "K", "NIC ASIA Bank": "NIC",
-      "Global IME Bank": "G", "Nepal Bank Limited": "NBL",
-      "Cash": "Rs", "Other Bank": "BK"
-    };
-    return marks[provider] || "ANT";
+  // ACCOUNTS_BANKING_HUB_V1 — renders live saved accounts, never demo balances.
+  const accountHubUI = { selectedId: null, filter: "all", showTotal: true, revealNumber: false };
+
+  function accountHubMeta(account) {
+    const provider = String(account.institution || account.name || "Account");
+    const lower = provider.toLowerCase();
+    let slug = "generic";
+    if (lower.includes("esewa")) slug = "esewa";
+    else if (lower.includes("khalti")) slug = "khalti";
+    else if (lower.includes("nic")) slug = "nicasia";
+    else if (lower.includes("global ime")) slug = "globalime";
+    else if (lower.includes("nepal bank") || lower.includes("nbl")) slug = "nbl";
+    const type = String(account.account_type || "").toLowerCase();
+    const kind = type === "bank" || type === "savings" || lower.includes("bank") || lower.includes("limited") ? "bank" : "wallet";
+    const short = ({esewa:"eS",khalti:"K",nicasia:"NIC",globalime:"G",nbl:"NBL",generic:"ANT"})[slug];
+    const logo = ({esewa:"/images/providers/esewa.svg",khalti:"/images/providers/khalti.ico",nicasia:"/images/providers/nic-asia.png",globalime:"/images/providers/global-ime.ico",nbl:"/images/providers/nepal-bank.ico"})[slug];
+    return { provider, slug, kind, short, logo };
   }
 
-  // DIRECT_PROVIDER_CARDS_V1
-
-  function providerLogoHTML(provider) {
-    const fallback = '<span class="provider-logo-fallback" style="background:' + provider.color + '">' + provider.mark + '</span>';
-    if (!provider.logo) return fallback;
-    return '<img src="' + provider.logo + '" alt="' + escapeHTML(provider.name) + ' logo" onerror="this.style.display=\'none\';this.nextElementSibling.style.display=\'grid\'">' + fallback.replace('style="background:', 'style="display:none;background:');
+  function accountHubActive() {
+    return state.accounts.filter(a => a.deleted_at == null && a.is_active !== false && a.is_active !== 0);
   }
 
-  const accountProviders = [
-    {name:"eSewa", type:"wallet", mark:"eS", color:"#42a83e", logo:"/images/providers/esewa.svg"},
-    {name:"Khalti", type:"wallet", mark:"K", color:"#6941b8", logo:"/images/providers/khalti.ico"},
-    {name:"NIC ASIA Bank", type:"bank", mark:"NIC", color:"#d52b36", logo:"/images/providers/nic-asia.png"},
-    {name:"Global IME Bank", type:"bank", mark:"G", color:"#2477bd", logo:"/images/providers/global-ime.ico"},
-    {name:"Nepal Bank Limited", type:"bank", mark:"NBL", color:"#25845b", logo:""},
-    {name:"Cash", type:"cash", mark:"Rs", color:"#b58a36"}
-  ];
+  function accountHubMaskedNumber(value) {
+    const raw = String(value || "").trim();
+    if (!raw) return "No account number saved";
+    return "•••• •••• " + raw.slice(-4);
+  }
+
+  function accountHubTransactions(account) {
+    return state.transactions.filter(t =>
+      String(t.account_id || "") === String(account.id) ||
+      String(t.from_account_id || "") === String(account.id) ||
+      String(t.to_account_id || "") === String(account.id)
+    ).sort((a,b) => String(b.transaction_date || "").localeCompare(String(a.transaction_date || ""))).slice(0,3);
+  }
+
+  function accountHubAmountForTransaction(tx, account) {
+    if (tx.transaction_type === "transfer") {
+      return String(tx.to_account_id || "") === String(account.id) ? Number(tx.amount_paisa || 0) : -Number(tx.amount_paisa || 0);
+    }
+    return tx.transaction_type === "income" ? Number(tx.amount_paisa || 0) : -Number(tx.amount_paisa || 0);
+  }
+
+  function accountHubBrand(account, meta) {
+    if (meta.logo) {
+      return `<img src="${meta.logo}" alt="" class="w-9 h-9 rounded-xl object-contain bg-white/90 p-1" onerror="this.style.display='none';this.nextElementSibling.style.display='inline-flex'"><span class="banking-brand-mark" style="display:none">${meta.short}</span>`;
+    }
+    return `<span class="banking-brand-mark">${meta.short}</span>`;
+  }
+
+  function accountHubTilt(card) {
+    if (card.dataset.tiltReady) return;
+    card.dataset.tiltReady = "1";
+    card.addEventListener("pointermove", event => {
+      if (event.pointerType === "touch") return;
+      const rect = card.getBoundingClientRect();
+      const x = (event.clientX - rect.left) / rect.width - .5;
+      const y = (event.clientY - rect.top) / rect.height - .5;
+      card.style.transform = `perspective(900px) rotateX(${(-y * 5).toFixed(2)}deg) rotateY(${(x * 6).toFixed(2)}deg) translateY(-2px)`;
+    });
+    card.addEventListener("pointerleave", () => { card.style.transform = ""; });
+  }
 
   function renderAccounts() {
-    const active = state.accounts.filter(a => a.deleted_at == null && a.is_active !== false);
-    const providerGrid = $("#providerGrid");
-    if (!providerGrid) return;
+    const root = $("#page-accounts");
+    if (!root) return;
+    const active = accountHubActive();
+    const banks = active.filter(a => accountHubMeta(a).kind === "bank");
+    const wallets = active.filter(a => accountHubMeta(a).kind === "wallet");
+    const visible = accountHubUI.filter === "bank" ? banks : accountHubUI.filter === "wallet" ? wallets : active;
+    if (!visible.some(a => String(a.id) === String(accountHubUI.selectedId))) {
+      accountHubUI.selectedId = visible[0]?.id ?? null;
+      accountHubUI.revealNumber = false;
+    }
 
-    providerGrid.innerHTML = accountProviders.map(p => {
-      const accounts = active.filter(a => (a.institution || a.name) === p.name);
-      const totalBalance = accounts.reduce((sum, a) => sum + Number(a.balance_paisa || 0), 0);
-      const hasAccounts = accounts.length > 0;
+    root.querySelector('[data-filter="all"]').textContent = `All (${active.length})`;
+    root.querySelector('[data-filter="wallet"]').textContent = `Wallets (${wallets.length})`;
+    root.querySelector('[data-filter="bank"]').textContent = `Bank Cards (${banks.length})`;
+    $$(".filter-tab", root).forEach(tab => {
+      const selected = tab.dataset.filter === accountHubUI.filter;
+      tab.className = `filter-tab flex-1 sm:flex-none px-4 py-2 rounded-xl text-sm font-semibold transition ${selected ? "bg-white text-slate-950 shadow" : "text-slate-300 hover:text-white"}`;
+      tab.setAttribute("aria-selected", String(selected));
+    });
 
-      return `<article class="provider-card">
-        <div class="provider-card-top">
-          <span class="provider-logo" style="--provider-color:${p.color}">${providerLogoHTML(p)}</span>
-          <span class="provider-category">${p.type === "wallet" ? "DIGITAL WALLET" : p.type === "cash" ? "CASH" : "BANK ACCOUNT"}</span>
-        </div>
-        <h3>${escapeHTML(p.name)}</h3>
-        <p>${hasAccounts ? accounts.length + " account(s) added" : "Ready to connect"}</p>
-        ${hasAccounts ? `<div class="provider-balance">${money(totalBalance)}</div>` : ""}
-        <button type="button" class="provider-add-button" ${hasAccounts ? 'data-provider-view="' + escapeHTML(p.name) + '"' : 'data-provider-add="' + escapeHTML(p.name) + '"'}>
-          ${hasAccounts ? "View balance" : '<span>+</span> Add ' + escapeHTML(p.name)}
-        </button>
-      </article>`;
-    }).join("");
+    const totalPaisa = active.reduce((sum,a) => sum + Number(a.balance_paisa || 0), 0);
+    $("#totalBalanceDisplay").textContent = accountHubUI.showTotal ? money(totalPaisa) : "Rs. •••,•••.••";
+    $("#toggleTotalBtn").textContent = accountHubUI.showTotal ? "Hide" : "Show";
 
-    const accountGrid = $("#accountGrid");
-    if (accountGrid) {
-      accountGrid.innerHTML = active.length ? active.map(a => {
-        const provider = a.institution || a.name;
-        const number = a.account_number
-          ? "•••• " + a.account_number.slice(-4)
-          : "No account number added";
+    const bankSection = $("#bankSection"), walletSection = $("#walletSection");
+    bankSection.hidden = accountHubUI.filter === "wallet";
+    walletSection.hidden = accountHubUI.filter === "bank";
 
-        return `<article class="account-card">
-          <div class="account-card-top">
-            <span class="account-symbol">${icon(accountIcon(a.account_type))}</span>
-            <span class="account-type">${escapeHTML(a.account_type || "account")}</span>
+    const cardHTML = account => {
+      const meta = accountHubMeta(account);
+      const selected = String(account.id) === String(accountHubUI.selectedId);
+      const number = accountHubMaskedNumber(account.account_number);
+      const balance = accountHubUI.showTotal ? money(account.balance_paisa) : "Rs. •••,•••";
+      const logo = accountHubBrand(account, meta);
+      const title = escapeHTML(meta.provider);
+      const subtitle = escapeHTML(account.name || meta.provider);
+      if (meta.kind === "bank") {
+        return `<article tabindex="0" role="button" aria-label="View ${title} account details" data-account-card="${escapeHTML(account.id)}" class="card-3d ${"bg-" + meta.slug} rounded-3xl p-5 sm:p-6 text-white select-none ${selected ? "card-selected" : "border border-white/15"}">
+          <div class="flex items-start justify-between gap-2 mb-6 relative z-10">
+            <div class="flex items-center gap-3">${logo}<div><h3 class="font-bold text-base leading-tight">${title}</h3><p class="text-[11px] text-white/75">${subtitle}</p></div></div>
+            <span class="text-[10px] font-bold uppercase px-2 py-1 rounded-full bg-black/20 border border-white/20">Bank</span>
           </div>
-          <div style="display:flex;align-items:center;gap:12px;margin:12px 0">
-            <span class="account-provider-mark">${escapeHTML(accountMark(provider))}</span>
-            <div>
-              <h3 style="margin:0">${escapeHTML(provider)}</h3>
-              <small style="color:var(--muted)">${escapeHTML(a.name)}</small>
-            </div>
+          <div class="flex items-center justify-between mb-5 relative z-10">
+            <svg viewBox="0 0 44 32" class="w-10 h-7" aria-hidden="true"><defs><linearGradient id="antemaChip${escapeHTML(account.id)}" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#f7e29a"/><stop offset="50%" stop-color="#d4a64a"/><stop offset="100%" stop-color="#f2d57c"/></linearGradient></defs><rect x="1" y="1" width="42" height="30" rx="6" fill="url(#antemaChip${escapeHTML(account.id)})" stroke="rgba(0,0,0,.28)" stroke-width="1.2"/><path d="M1 12h14m14 0h14M1 20h14m14 0h14M15 1v30M29 1v30M15 12h14v8H15z" fill="none" stroke="rgba(90,60,10,.55)" stroke-width="1.1"/></svg>
+            <span class="font-mono text-sm sm:text-base tracking-[0.14em] text-white/95">${escapeHTML(number)}</span>
           </div>
-          <div class="balance">${money(a.balance_paisa)}</div>
-          <div class="opening">${escapeHTML(number)}</div>
-          <div class="opening">Opening balance · ${money(a.opening_balance_paisa)}</div>
-          <div style="display:flex;gap:8px;margin-top:16px">
-            <button type="button" class="small-outline" data-account-edit="${escapeHTML(a.id)}">Edit</button>
-            <button type="button" class="small-outline" data-account-delete="${escapeHTML(a.id)}">Archive</button>
+          <div class="flex items-end justify-between gap-2 relative z-10">
+            <div><p class="text-[10px] uppercase tracking-widest text-white/65">Available Balance</p><p class="text-lg font-bold font-mono">${balance}</p></div>
+            <div class="text-right"><p class="text-[10px] uppercase tracking-widest text-white/65 mb-0.5">${escapeHTML(String(account.account_type || "Account").toUpperCase())}</p><span class="font-extrabold italic tracking-tighter text-white text-xl">BANK</span></div>
           </div>
         </article>`;
-      }).join("") : `<div class="empty-state">No accounts added yet. Choose a provider above to add your first account.</div>`;
+      }
+      return `<article tabindex="0" role="button" aria-label="View ${title} wallet details" data-account-card="${escapeHTML(account.id)}" class="card-3d ${"bg-" + meta.slug} rounded-3xl p-5 sm:p-6 text-white select-none ${selected ? "card-selected" : "border border-white/15"}">
+        <div class="flex items-start justify-between gap-2 mb-5 relative z-10">
+          <div class="flex items-center gap-3">${logo}<div><h3 class="font-bold text-base leading-tight">${title}</h3><p class="text-[11px] text-white/80">${subtitle}</p></div></div>
+          <span class="text-[10px] font-bold uppercase px-2.5 py-1 rounded-full bg-white/15 border border-white/20">Active</span>
+        </div>
+        <div class="mb-5 relative z-10"><p class="text-[10px] uppercase tracking-widest text-white/70">Account Number</p><p class="font-mono text-sm tracking-wider text-white/95 mt-0.5">${escapeHTML(number)}</p></div>
+        <div class="flex items-end justify-between gap-3 relative z-10">
+          <div><p class="text-[10px] uppercase tracking-widest text-white/70">Balance</p><p class="text-xl font-bold font-mono">${balance}</p></div>
+          <div class="flex items-center gap-2">
+            <button data-wallet-action="load" data-account-id="${escapeHTML(account.id)}" type="button" class="px-3 py-1.5 rounded-xl bg-white text-slate-950 text-xs font-bold hover:bg-slate-200 transition">Load</button>
+            <button data-wallet-action="send" data-account-id="${escapeHTML(account.id)}" type="button" class="px-3 py-1.5 rounded-xl bg-white/20 border border-white/25 text-white text-xs font-bold hover:bg-white/30 transition">Send</button>
+          </div>
+        </div>
+      </article>`;
+    };
+
+    $("#bankCardsGrid").innerHTML = (accountHubUI.filter === "wallet" ? [] : banks).map(cardHTML).join("") ||
+      (accountHubUI.filter === "wallet" ? "" : `<div class="account-empty md:col-span-2">No bank cards added yet. Use <strong>Add Account / Card</strong> to add one.</div>`);
+    $("#walletsGrid").innerHTML = (accountHubUI.filter === "bank" ? [] : wallets).map(cardHTML).join("") ||
+      (accountHubUI.filter === "bank" ? "" : `<div class="account-empty md:col-span-2">No digital wallets or cash accounts added yet. Add one to see it here.</div>`);
+    $$(".card-3d", root).forEach(accountHubTilt);
+
+    const selected = visible.find(a => String(a.id) === String(accountHubUI.selectedId));
+    const panel = $("#detailsPanel");
+    if (!selected) {
+      panel.innerHTML = `<div class="flex flex-col items-center text-center py-10"><div class="rounded-2xl bg-white/5 p-4 mb-4"><i data-lucide="wallet" class="w-8 h-8 text-slate-400"></i></div><h2 class="text-lg font-bold text-white">No account linked yet</h2><p class="text-sm text-slate-400 mt-2 max-w-xs">Add a bank account, digital wallet or cash account to see its balance and recent activity here.</p><button id="emptyAddAccountBtn" type="button" class="mt-5 rounded-xl bg-white text-slate-950 px-4 py-2.5 text-sm font-bold">Add Account / Card</button></div>`;
+      $("#emptyAddAccountBtn").addEventListener("click", openAccountPicker);
+      refreshIcons();
+      return;
+    }
+
+    const meta = accountHubMeta(selected);
+    const recent = accountHubTransactions(selected);
+    const monthPrefix = new Date().toISOString().slice(0,7);
+    const monthlyExpenses = state.transactions.filter(t =>
+      t.transaction_type === "expense" &&
+      String(t.account_id || "") === String(selected.id) &&
+      String(t.transaction_date || "").startsWith(monthPrefix)
+    ).reduce((sum,t) => sum + Number(t.amount_paisa || 0), 0);
+    const shownNumber = accountHubUI.revealNumber ? (selected.account_number || "Not provided") : accountHubMaskedNumber(selected.account_number);
+    panel.innerHTML = `
+      <div class="flex items-start justify-between gap-3 mb-5">
+        <div class="flex items-center gap-3">${accountHubBrand(selected,meta)}<div><h2 class="text-lg font-bold text-white leading-tight">${escapeHTML(meta.provider)}</h2><p class="text-xs text-slate-400">${escapeHTML(selected.name || meta.provider)} · ${meta.kind === "bank" ? "Bank account" : "Digital wallet / cash"}</p></div></div>
+        <span class="px-2.5 py-1 rounded-full text-xs font-semibold bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">Saved</span>
+      </div>
+      <div class="rounded-2xl bg-white/[0.04] border border-white/10 p-4 mb-5">
+        <div class="text-xs uppercase tracking-wider text-slate-400">Available Balance</div>
+        <div class="text-2xl font-extrabold font-mono text-white mt-1">${accountHubUI.showTotal ? money(selected.balance_paisa) : "Rs. •••,•••.••"}</div>
+        <div class="mt-3 pt-3 border-t border-white/10 flex items-center justify-between gap-2 text-xs">
+          <span class="text-slate-400">Account Number</span>
+          <div class="flex items-center gap-2"><span class="font-mono text-slate-200">${escapeHTML(shownNumber)}</span><button id="revealToggleBtn" type="button" class="text-sky-400 hover:text-sky-300 font-semibold transition">${accountHubUI.revealNumber ? "Hide" : "Reveal"}</button></div>
+        </div>
+        <div class="mt-2 flex items-center justify-between gap-2 text-xs"><span class="text-slate-400">Account record ID</span><span class="font-mono text-slate-300">${escapeHTML(String(selected.id).slice(0,12))}</span></div>
+      </div>
+      <div class="grid grid-cols-2 gap-3 mb-5">
+        <button id="copyAccountBtn" type="button" class="account-detail-action rounded-2xl px-4 py-3 text-sm font-semibold bg-white/10 hover:bg-white/15 border border-white/10 text-white transition">Copy Account No.</button>
+        <button id="editSelectedAccountBtn" type="button" class="account-detail-action rounded-2xl px-4 py-3 text-sm font-semibold bg-white text-slate-950 hover:bg-slate-200 transition">Edit Account</button>
+      </div>
+      <div class="mb-6">
+        <div class="flex items-center justify-between text-xs mb-2"><span class="text-slate-400 font-medium">This Month's Expenses</span><span class="font-mono text-slate-200">${money(monthlyExpenses)}</span></div>
+        <p class="text-[11px] text-slate-500">Calculated from saved transactions for this account. No spending limit is assumed.</p>
+      </div>
+      <div>
+        <h3 class="text-xs font-bold uppercase tracking-[0.16em] text-slate-400 mb-3">Recent Transactions</h3>
+        <div class="space-y-2.5">${recent.length ? recent.map(tx => {
+          const amount = accountHubAmountForTransaction(tx,selected);
+          const positive = amount >= 0;
+          return `<div class="account-tx-row flex items-center justify-between gap-3 p-3 rounded-2xl transition"><div class="min-w-0"><p class="text-sm font-semibold text-white truncate">${escapeHTML(tx.description || typeLabel(tx.transaction_type))}</p><p class="text-xs text-slate-400">${escapeHTML(dateLabel(tx.transaction_date))} · ${escapeHTML(tx.transaction_type || "Transaction")}</p></div><span class="text-sm font-bold font-mono whitespace-nowrap ${positive ? "text-emerald-400" : "text-slate-100"}">${positive ? "+" : "−"}${money(Math.abs(amount))}</span></div>`;
+        }).join("") : `<div class="account-empty">No transactions recorded for this account yet.</div>`}</div>
+      </div>
+      <div class="mt-5 pt-4 border-t border-white/10 flex items-center justify-between gap-3"><span class="text-xs text-slate-500">Account management</span><button id="archiveSelectedAccountBtn" type="button" class="text-xs font-semibold text-rose-300 hover:text-rose-200">Archive account</button></div>
+    `;
+
+    $("#revealToggleBtn").addEventListener("click", () => { accountHubUI.revealNumber = !accountHubUI.revealNumber; renderAccounts(); });
+    $("#copyAccountBtn").addEventListener("click", async () => {
+      if (!selected.account_number) { toast("No account number is saved for this account."); return; }
+      try { await navigator.clipboard.writeText(String(selected.account_number)); toast("Account number copied."); }
+      catch (_) { toast("Clipboard access is unavailable in this browser."); }
+    });
+    $("#editSelectedAccountBtn").addEventListener("click", () => openAccount(selected));
+    $("#archiveSelectedAccountBtn").addEventListener("click", () => archiveAccount(selected.id));
+    refreshIcons();
+  }
+
+  function openAccountPicker() {
+    const modal = $("#addModal");
+    modal.classList.remove("hidden");
+    modal.classList.add("flex");
+    refreshIcons();
+  }
+
+  function closeAccountPicker() {
+    const modal = $("#addModal");
+    modal.classList.add("hidden");
+    modal.classList.remove("flex");
+  }
+
+  function handleAccountHubClick(event) {
+    const walletAction = event.target.closest("[data-wallet-action]");
+    if (walletAction) {
+      event.stopPropagation();
+      const account = state.accounts.find(a => String(a.id) === String(walletAction.dataset.accountId));
+      if (!account) return;
+      openTransaction();
+      $("#transactionType").value = walletAction.dataset.walletAction === "load" ? "income" : "expense";
+      toggleTransferFields();
+      populateSelects();
+      $("#transactionAccount").value = account.id;
+      $("#transactionDescription").value = walletAction.dataset.walletAction === "load" ? `Wallet load — ${account.name}` : `Wallet payment — ${account.name}`;
+      return;
+    }
+    const card = event.target.closest("[data-account-card]");
+    if (card) {
+      accountHubUI.selectedId = card.dataset.accountCard;
+      accountHubUI.revealNumber = false;
+      renderAccounts();
     }
   }
 
@@ -427,28 +581,44 @@
       $("#accountType").value = accountProviderType(provider);
       if (!$("#accountName").value.trim()) $("#accountName").value = provider;
     });
-    // PROVIDER_BALANCE_INLINE_V1
-    $("#providerGrid").addEventListener("click", event => {
-      const add = event.target.closest("[data-provider-add]");
-      const view = event.target.closest("[data-provider-view]");
-      if (add) addProviderAccount(add.dataset.providerAdd);
-      if (view) {
-        const accounts = state.accounts.filter(a =>
-          (a.institution || a.name) === view.dataset.providerView &&
-          a.deleted_at == null && a.is_active !== false
-        );
-        alert(accounts.map(a => a.name + ": " + money(a.balance_paisa)).join("\n") ||
-          "No saved account balance found.");
-      }
+    // ACCOUNTS_BANKING_HUB_V1 interactions
+    $("#bankCardsGrid").addEventListener("click", handleAccountHubClick);
+    $("#walletsGrid").addEventListener("click", handleAccountHubClick);
+    $("#bankCardsGrid").addEventListener("keydown", event => {
+      if (event.key !== "Enter" && event.key !== " ") return;
+      const card = event.target.closest("[data-account-card]");
+      if (!card) return;
+      event.preventDefault();
+      accountHubUI.selectedId = card.dataset.accountCard;
+      renderAccounts();
     });
-    $("#accountGrid").addEventListener("click", event => {
-      const edit = event.target.closest("[data-account-edit]");
-      const del = event.target.closest("[data-account-delete]");
-      if (edit) {
-        const account = state.accounts.find(a => a.id === edit.dataset.accountEdit);
-        if (account) openAccount(account);
-      }
-      if (del) archiveAccount(del.dataset.accountDelete);
+    $("#walletsGrid").addEventListener("keydown", event => {
+      if (event.key !== "Enter" && event.key !== " ") return;
+      const card = event.target.closest("[data-account-card]");
+      if (!card) return;
+      event.preventDefault();
+      accountHubUI.selectedId = card.dataset.accountCard;
+      renderAccounts();
+    });
+    $$(".filter-tab").forEach(tab => tab.addEventListener("click", () => {
+      accountHubUI.filter = tab.dataset.filter;
+      accountHubUI.revealNumber = false;
+      renderAccounts();
+    }));
+    $("#toggleTotalBtn").addEventListener("click", () => {
+      accountHubUI.showTotal = !accountHubUI.showTotal;
+      renderAccounts();
+    });
+    $("#openAddModalBtn").addEventListener("click", openAccountPicker);
+    $("#closeAddModalBtn").addEventListener("click", closeAccountPicker);
+    $("#cancelAddModalBtn").addEventListener("click", closeAccountPicker);
+    $("#addModal").addEventListener("click", event => {
+      if (event.target.id === "addModal") closeAccountPicker();
+      const quick = event.target.closest("[data-quick-link]");
+      if (!quick) return;
+      const provider = quick.dataset.quickLink;
+      closeAccountPicker();
+      openAccount(null, { institution: provider, name: provider, account_type: accountProviderType(provider) });
     });
     $("#transactionForm").addEventListener("submit",saveTransaction);$("#accountForm").addEventListener("submit",saveAccount);
     $("#transactionType").addEventListener("change",()=>{toggleTransferFields();populateSelects();});
@@ -459,7 +629,7 @@
     $$(".suggestion").forEach(b=>b.addEventListener("click",()=>{$("#chatInput").value=b.dataset.prompt;$("#chatInput").focus();}));
     $("#modalBackdrop").addEventListener("click",e=>{if(e.target.id==="modalBackdrop")closeTransaction();});
     $("#accountModalBackdrop").addEventListener("click",e=>{if(e.target.id==="accountModalBackdrop")closeAccount();});
-    document.addEventListener("keydown",e=>{if(e.key==="Escape"){closeTransaction();closeAccount();$("#sidebar").classList.remove("open");}});
+    document.addEventListener("keydown",e=>{if(e.key==="Escape"){closeTransaction();closeAccount();closeAccountPicker();$("#sidebar").classList.remove("open");}});
     window.addEventListener("resize",()=>{if(state.dashboard)drawChart();});
   }
   document.addEventListener("DOMContentLoaded",async()=>{bindEvents();refreshIcons();$("#transactionDate").value=dateToday();const authenticated=await window.ANTEMA_AUTH.init();if(authenticated)loadAll();});

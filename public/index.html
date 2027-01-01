@@ -9,6 +9,8 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <script>window.tailwind = window.tailwind || {}; window.tailwind.config = { corePlugins: { preflight: false }, darkMode: "class" };</script>
+  <script src="https://cdn.tailwindcss.com"></script>
   <link rel="stylesheet" href="/styles.css">
   <script src="https://unpkg.com/lucide@latest"></script>
   <link rel="icon" type="image/png" href="/antema-favicon.png">
@@ -112,14 +114,80 @@
         </section>
 
         <section class="page-view" id="page-accounts">
-          <div class="page-heading"><div><div class="eyebrow">YOUR MONEY, ORGANIZED</div><h1>Accounts</h1><p>Add and manage your Nepal bank accounts, wallets and cash.</p></div></div>
-          <div class="provider-grid" id="providerGrid"></div>
-          <div class="saved-accounts-heading">
-            <h2>Your accounts</h2>
-            <span>Manage balances and account details</span>
-          </div>
-          <div class="account-grid" id="accountGrid">
-            <div class="empty-state">Loading accounts...</div>
+          <div class="accounts-hub font-sans antialiased">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+              <header class="accounts-glass rounded-3xl p-5 sm:p-6 mb-6 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-5">
+                <div>
+                  <div class="flex items-center gap-2.5 mb-1.5">
+                    <span class="inline-flex h-2.5 w-2.5 rounded-full bg-emerald-400 shadow-[0_0_12px_rgba(52,211,153,0.9)]"></span>
+                    <span class="text-xs font-semibold uppercase tracking-[0.18em] text-slate-400">Nepal Digital Banking Hub</span>
+                  </div>
+                  <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight text-white">Accounts &amp; Cards</h1>
+                  <p class="text-sm text-slate-400 mt-1">Manage your Nepali digital wallets and Visa debit cards in one unified view.</p>
+                </div>
+                <div class="flex flex-col sm:flex-row sm:items-center gap-4">
+                  <div class="rounded-2xl bg-white/[0.04] border border-white/10 px-5 py-3">
+                    <div class="flex items-center justify-between gap-4">
+                      <span class="text-xs font-medium text-slate-400 uppercase tracking-wider">Total Net Balance</span>
+                      <button id="toggleTotalBtn" type="button" class="text-xs text-slate-300 hover:text-white transition" title="Hide or show total balance">Hide</button>
+                    </div>
+                    <div id="totalBalanceDisplay" class="text-xl sm:text-2xl font-bold font-mono text-white mt-0.5">Rs. 0.00</div>
+                  </div>
+                  <button id="openAddModalBtn" type="button" class="inline-flex items-center justify-center gap-2 rounded-2xl bg-white text-slate-950 font-semibold px-5 py-3.5 hover:bg-slate-200 active:scale-[0.98] transition shadow-lg shadow-white/10">
+                    <i data-lucide="plus" class="w-5 h-5"></i><span>Add Account / Card</span>
+                  </button>
+                </div>
+              </header>
+
+              <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
+                <div class="inline-flex p-1.5 rounded-2xl accounts-glass w-full sm:w-auto" role="tablist" aria-label="Filter accounts">
+                  <button data-filter="all" class="filter-tab flex-1 sm:flex-none px-4 py-2 rounded-xl text-sm font-semibold transition bg-white text-slate-950 shadow">All (0)</button>
+                  <button data-filter="wallet" class="filter-tab flex-1 sm:flex-none px-4 py-2 rounded-xl text-sm font-semibold transition text-slate-300 hover:text-white">Wallets (0)</button>
+                  <button data-filter="bank" class="filter-tab flex-1 sm:flex-none px-4 py-2 rounded-xl text-sm font-semibold transition text-slate-300 hover:text-white">Bank Cards (0)</button>
+                </div>
+                <div class="text-xs sm:text-sm text-slate-400">Tap any card or wallet to inspect details, reveal the saved account number, copy its ID, or review activity.</div>
+              </div>
+
+              <div class="grid grid-cols-1 xl:grid-cols-12 gap-6 items-start">
+                <section class="xl:col-span-7 space-y-6">
+                  <div id="bankSection">
+                    <div class="flex items-center justify-between mb-3 px-1">
+                      <h2 class="text-xs font-bold uppercase tracking-[0.18em] text-slate-400">Visa Debit &amp; Bank Cards</h2>
+                      <span class="text-xs text-slate-500">3D interactive hover</span>
+                    </div>
+                    <div id="bankCardsGrid" class="grid grid-cols-1 md:grid-cols-2 gap-5"></div>
+                  </div>
+                  <div id="walletSection">
+                    <div class="flex items-center justify-between mb-3 px-1">
+                      <h2 class="text-xs font-bold uppercase tracking-[0.18em] text-slate-400">Digital Wallets</h2>
+                      <span class="text-xs text-slate-500">Wallets &amp; cash accounts</span>
+                    </div>
+                    <div id="walletsGrid" class="grid grid-cols-1 md:grid-cols-2 gap-5"></div>
+                  </div>
+                </section>
+                <aside class="xl:col-span-5 accounts-glass rounded-3xl p-5 sm:p-6 xl:sticky xl:top-6" id="detailsPanel">
+                  <div class="text-sm text-slate-400">Your account details will appear here.</div>
+                </aside>
+              </div>
+            </div>
+
+            <div id="addModal" class="fixed inset-0 z-[80] hidden items-center justify-center p-4 bg-black/70 backdrop-blur-sm">
+              <div class="accounts-glass rounded-3xl w-full max-w-md p-6 border border-white/15">
+                <div class="flex items-center justify-between mb-4">
+                  <h3 class="text-lg font-bold text-white">Link New Account / Card</h3>
+                  <button id="closeAddModalBtn" type="button" class="p-2 rounded-xl text-slate-400 hover:text-white hover:bg-white/10 transition" aria-label="Close"><i data-lucide="x"></i></button>
+                </div>
+                <p class="text-sm text-slate-400 mb-5">Choose a Nepali banking partner or wallet, then enter your own account details. No bank or wallet is connected automatically.</p>
+                <div class="space-y-3 mb-5">
+                  <button data-quick-link="eSewa" class="w-full flex items-center justify-between p-3 rounded-2xl bg-white/5 hover:bg-white/10 border border-white/10 transition text-left"><span class="font-semibold text-white">eSewa Digital Wallet</span><span class="text-xs px-2.5 py-1 rounded-full bg-[#60BB46]/20 text-green-200">Wallet</span></button>
+                  <button data-quick-link="Khalti" class="w-full flex items-center justify-between p-3 rounded-2xl bg-white/5 hover:bg-white/10 border border-white/10 transition text-left"><span class="font-semibold text-white">Khalti Digital Wallet</span><span class="text-xs px-2.5 py-1 rounded-full bg-purple-500/20 text-purple-200">Wallet</span></button>
+                  <button data-quick-link="NIC ASIA Bank" class="w-full flex items-center justify-between p-3 rounded-2xl bg-white/5 hover:bg-white/10 border border-white/10 transition text-left"><span class="font-semibold text-white">NIC ASIA Bank Visa Card</span><span class="text-xs px-2.5 py-1 rounded-full bg-sky-500/20 text-sky-200">Bank</span></button>
+                  <button data-quick-link="Global IME Bank" class="w-full flex items-center justify-between p-3 rounded-2xl bg-white/5 hover:bg-white/10 border border-white/10 transition text-left"><span class="font-semibold text-white">Global IME Bank Visa Card</span><span class="text-xs px-2.5 py-1 rounded-full bg-sky-500/20 text-sky-200">Bank</span></button>
+                  <button data-quick-link="Nepal Bank Limited" class="w-full flex items-center justify-between p-3 rounded-2xl bg-white/5 hover:bg-white/10 border border-white/10 transition text-left"><span class="font-semibold text-white">Nepal Bank Limited Visa Card</span><span class="text-xs px-2.5 py-1 rounded-full bg-sky-500/20 text-sky-200">Bank</span></button>
+                </div>
+                <button id="cancelAddModalBtn" type="button" class="w-full rounded-xl border border-white/10 px-4 py-3 text-sm font-semibold text-slate-300 hover:bg-white/5 transition">Cancel</button>
+              </div>
+            </div>
           </div>
         </section>
 

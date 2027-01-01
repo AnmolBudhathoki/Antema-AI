@@ -30,3 +30,72 @@
 .provider-logo img{width:100%;height:100%;object-fit:contain;display:block}
 .provider-logo-fallback{width:100%;height:100%;place-items:center;color:#fff;border-radius:10px;font-weight:900}
 .account-card-highlight{outline:2px solid #42a83e;box-shadow:0 0 0 5px #42a83e25;transition:box-shadow .2s}
+
+
+/* ACCOUNTS_BANKING_HUB_V1 — styles scoped to the redesigned Accounts page */
+.accounts-hub {
+  color: #f1f5f9;
+  background-color: #070b14;
+  background-image:
+    radial-gradient(circle at 12% 18%, rgba(96,187,70,.14), transparent 36%),
+    radial-gradient(circle at 86% 12%, rgba(92,45,145,.18), transparent 38%),
+    radial-gradient(circle at 50% 88%, rgba(0,71,171,.16), transparent 42%);
+  border: 1px solid rgba(255,255,255,.045);
+  border-radius: 28px;
+  min-height: 720px;
+  overflow: hidden;
+}
+.accounts-hub .accounts-glass {
+  background: rgba(15,23,42,.72);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  border: 1px solid rgba(255,255,255,.08);
+  box-shadow: 0 20px 50px rgba(0,0,0,.32);
+}
+.accounts-hub .card-3d {
+  position: relative;
+  transform-style: preserve-3d;
+  transition: transform .25s cubic-bezier(.22,1,.36,1), box-shadow .3s ease, border-color .25s ease, filter .3s ease;
+  cursor: pointer;
+  overflow: hidden;
+  min-height: 230px;
+}
+.accounts-hub .card-3d::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(118deg,rgba(255,255,255,.22) 0%,rgba(255,255,255,.04) 28%,transparent 52%,rgba(255,255,255,.08) 100%);
+  pointer-events: none;
+}
+.accounts-hub .card-3d:hover { box-shadow: 0 26px 55px rgba(0,0,0,.55); }
+.accounts-hub .card-selected {
+  outline: 2px solid rgba(255,255,255,.85);
+  outline-offset: 3px;
+  box-shadow: 0 0 0 6px rgba(255,255,255,.08),0 28px 60px rgba(0,0,0,.6);
+}
+.accounts-hub .card-frozen { filter: grayscale(.82) brightness(.72); }
+.accounts-hub .bg-esewa { background: linear-gradient(135deg,#1b4322 0%,#3d8e33 48%,#60bb46 100%); }
+.accounts-hub .bg-khalti { background: linear-gradient(135deg,#271042 0%,#4b2378 52%,#5c2d91 100%); }
+.accounts-hub .bg-nicasia { background: linear-gradient(135deg,#4b0812 0%,#9f1227 52%,#e31837 100%); }
+.accounts-hub .bg-globalime { background: linear-gradient(135deg,#001a38 0%,#003366 64%,#7a1222 100%); }
+.accounts-hub .bg-nbl { background: linear-gradient(135deg,#002359 0%,#0047ab 62%,#1d5fd1 100%); }
+.accounts-hub .bg-generic { background: linear-gradient(135deg,#172033 0%,#334155 55%,#475569 100%); }
+.accounts-hub .banking-brand-mark {
+  display:inline-flex; align-items:center; justify-content:center; width:38px; height:38px;
+  border-radius:12px; background:rgba(255,255,255,.16); border:1px solid rgba(255,255,255,.18);
+  color:#fff; font-size:11px; font-weight:800; letter-spacing:-.03em; flex:none;
+}
+.accounts-hub .filter-tab { border:0; cursor:pointer; }
+.accounts-hub .filter-tab:focus-visible,
+.accounts-hub button:focus-visible { outline:2px solid #93c5fd; outline-offset:3px; }
+.accounts-hub button { cursor:pointer; }
+.accounts-hub .account-detail-action { min-height:42px; }
+.accounts-hub .account-empty {
+  border:1px dashed rgba(255,255,255,.16); border-radius:18px; padding:24px;
+  color:#94a3b8; font-size:13px; background:rgba(255,255,255,.025);
+}
+.accounts-hub .account-tx-row { background:rgba(255,255,255,.035); border:1px solid rgba(255,255,255,.06); }
+.accounts-hub .account-tx-row:hover { background:rgba(255,255,255,.07); }
+@media (prefers-reduced-motion: reduce) {
+  .accounts-hub .card-3d { transition:none; }
+}
