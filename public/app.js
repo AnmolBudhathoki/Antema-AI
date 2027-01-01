@@ -117,12 +117,19 @@
   }
 
   // DIRECT_PROVIDER_CARDS_V1
+
+  function providerLogoHTML(provider) {
+    const fallback = '<span class="provider-logo-fallback" style="background:' + provider.color + '">' + provider.mark + '</span>';
+    if (!provider.logo) return fallback;
+    return '<img src="' + provider.logo + '" alt="' + escapeHTML(provider.name) + ' logo" onerror="this.style.display=\'none\';this.nextElementSibling.style.display=\'grid\'">' + fallback.replace('style="background:', 'style="display:none;background:');
+  }
+
   const accountProviders = [
-    {name:"eSewa", type:"wallet", mark:"eS", color:"#42a83e"},
-    {name:"Khalti", type:"wallet", mark:"K", color:"#6941b8"},
-    {name:"NIC ASIA Bank", type:"bank", mark:"NIC", color:"#d52b36"},
-    {name:"Global IME Bank", type:"bank", mark:"G", color:"#2477bd"},
-    {name:"Nepal Bank Limited", type:"bank", mark:"NBL", color:"#25845b"},
+    {name:"eSewa", type:"wallet", mark:"eS", color:"#42a83e", logo:"/images/providers/esewa.svg"},
+    {name:"Khalti", type:"wallet", mark:"K", color:"#6941b8", logo:"/images/providers/khalti.ico"},
+    {name:"NIC ASIA Bank", type:"bank", mark:"NIC", color:"#d52b36", logo:"/images/providers/nic-asia.png"},
+    {name:"Global IME Bank", type:"bank", mark:"G", color:"#2477bd", logo:"/images/providers/global-ime.ico"},
+    {name:"Nepal Bank Limited", type:"bank", mark:"NBL", color:"#25845b", logo:""},
     {name:"Cash", type:"cash", mark:"Rs", color:"#b58a36"}
   ];
 
@@ -135,14 +142,12 @@
         const count = active.filter(a => a.institution === p.name).length;
         return `<article class="provider-card">
           <div class="provider-card-top">
-            <span class="provider-logo" style="--provider-color:${p.color}">${p.mark}</span>
+            <span class="provider-logo" style="--provider-color:${p.color}">${providerLogoHTML(p)}</span>
             <span class="provider-category">${p.type === "wallet" ? "DIGITAL WALLET" : p.type === "cash" ? "CASH" : "BANK ACCOUNT"}</span>
           </div>
           <h3>${escapeHTML(p.name)}</h3>
           <p>${count ? count + " account(s) added" : "Ready to connect"}</p>
-          <button type="button" class="provider-add-button" data-provider-add="${escapeHTML(p.name)}">
-            <span>+</span> Add ${escapeHTML(p.name)}
-          </button>
+          <button type="button" class="provider-add-button" ${count ? `data-provider-view="${escapeHTML(p.name)}"` : `data-provider-add="${escapeHTML(p.name)}"`}>${count ? "View balance" : `<span>+</span> Add ${escapeHTML(p.name)}`}</button>
         </article>`;
       }).join("");
     }
@@ -150,7 +155,7 @@
     $("#accountGrid").innerHTML = active.length ? active.map(a => {
       const provider = a.institution || a.name;
       const number = a.account_number ? "•••• " + a.account_number.slice(-4) : "No account number added";
-      return `<article class="account-card">
+      return `<article class="account-card" data-account-card="${escapeHTML(a.id)}">
         <div class="account-card-top">
           <span class="account-symbol">${icon(accountIcon(a.account_type))}</span>
           <span class="account-type">${escapeHTML(a.account_type)}</span>
@@ -433,9 +438,20 @@
       $("#accountType").value = accountProviderType(provider);
       if (!$("#accountName").value.trim()) $("#accountName").value = provider;
     });
+    // PROVIDER_LOGOS_BALANCE_V2
     $("#providerGrid").addEventListener("click", event => {
-      const button = event.target.closest("[data-provider-add]");
-      if (button) addProviderAccount(button.dataset.providerAdd);
+      const add = event.target.closest("[data-provider-add]");
+      const view = event.target.closest("[data-provider-view]");
+      if (add) addProviderAccount(add.dataset.providerAdd);
+      if (view) {
+        const account = state.accounts.find(a => a.institution === view.dataset.providerView && a.deleted_at == null && a.is_active !== false);
+        const card = account && document.querySelector('[data-account-card="' + account.id + '"]');
+        if (card) {
+          card.scrollIntoView({behavior:"smooth",block:"center"});
+          card.classList.add("account-card-highlight");
+          setTimeout(() => card.classList.remove("account-card-highlight"), 1800);
+        }
+      }
     });
     $("#accountGrid").addEventListener("click", event => {
       const edit = event.target.closest("[data-account-edit]");

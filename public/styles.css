@@ -24,3 +24,9 @@
 .account-provider-mark{width:46px;height:46px;border-radius:12px;display:grid;place-items:center;background:#242433;color:#f2c97d;font-weight:800;font-size:13px}
 @media(max-width:1150px){.provider-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:560px){.provider-grid{grid-template-columns:1fr 1fr;gap:9px}.provider-card{padding:13px}.provider-card h3{font-size:12px}.provider-logo{width:39px;height:39px}.provider-category{font-size:7px}.provider-add-button{font-size:9px}.saved-accounts-heading{align-items:flex-start;flex-direction:column;gap:5px}}
+
+/* PROVIDER_LOGOS_BALANCE_V2 */
+.provider-logo{overflow:hidden;background:#fff!important;padding:5px;box-sizing:border-box}
+.provider-logo img{width:100%;height:100%;object-fit:contain;display:block}
+.provider-logo-fallback{width:100%;height:100%;place-items:center;color:#fff;border-radius:10px;font-weight:900}
+.account-card-highlight{outline:2px solid #42a83e;box-shadow:0 0 0 5px #42a83e25;transition:box-shadow .2s}
